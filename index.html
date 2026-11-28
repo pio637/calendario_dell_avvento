@@ -408,29 +408,6 @@
                 </div>
             </div>
         </main>
-
-        <!-- Footer & Controlli Modalità Anteprima (per testare e personalizzare) -->
-        <footer class="mt-10 pt-6 border-t border-white/10 text-center space-y-5">
-            <div class="bg-white/[0.05] backdrop-blur-sm border border-white/10 rounded-2xl p-4 inline-flex flex-col sm:flex-row items-center gap-3 shadow-md">
-                <div class="flex items-center gap-2.5 text-left">
-                    <span class="text-lg">✨</span>
-                    <div>
-                        <p class="text-xs font-semibold text-slate-200">Modalità Anteprima (Test)</p>
-                        <p class="text-[11px] text-slate-400">Sblocca tutte le date per provare i regali ora</p>
-                    </div>
-                </div>
-                <label class="relative inline-flex items-center cursor-pointer">
-                    <input type="checkbox" id="preview-toggle" class="sr-only peer">
-                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2D5A4C]"></div>
-                </label>
-            </div>
-
-            <div>
-                <button id="reset-progress-btn" class="text-xs text-slate-400 hover:text-[#E6B85C] underline transition-colors">
-                    Richiudi tutte le caselle (Reset)
-                </button>
-            </div>
-        </footer>
     </div>
 
     <!-- MODALE REGALO DEL GIORNO -->
@@ -634,13 +611,10 @@
                 secretPrize: '🍔 Cena fuori nel tuo posto preferito offerta interamente da me!'
             },
             {
-                day: 18,
-                type: 'coupon',
-                title: 'Aperitivo delle Feste',
-                subtitle: 'INVITO SPECIALE',
-                message: 'Preparati perché questo biglietto vale un brindisi speciale:',
-                couponText: 'Aperitivo natalizio per due con stuzzichini e brindisi tutto offerto da me!',
-                code: 'BRINDISI-21'
+                day: 20,
+                type: 'letter',
+                title: '3 Cose al Volo',
+                letterText: '1. Sai sempre farmi ridere anche quando sono stanco.\n2. Con te non ci si annoia mai.\n3. Sei la persona migliore che potessi incontrare.\n\nManca poco a Natale! 🎄'
             },
             {
                 day: 19,
@@ -656,21 +630,22 @@
                 correctIndex: 2,
                 rewardText: 'Esatto! Hai vinto un cosa a scelta.'
             },
-            
             {
-                day: 20,
+                day: 18,
+                type: 'coupon',
+                title: 'Aperitivo delle Feste',
+                subtitle: 'INVITO SPECIALE',
+                message: 'Preparati perché questo biglietto vale un brindisi speciale:',
+                couponText: 'Aperitivo natalizio per due con stuzzichini e brindisi tutto offerto da me!',
+                code: 'BRINDISI-21'
+            },
+            {
+                day: 21,
                 type: 'clue',
                 title: 'Controlla la Borsa!',
                 message: 'Qualcuno ha lasciato un piccolo extra in giro...',
                 clueBox: '🎁 «Guarda nella tasca interna della tua borsa o dello zaino: c’è qualcosa di buono!»'
             },
-            {
-                day: 21,
-                type: 'letter',
-                title: '3 Cose al Volo',
-                letterText: '1. Sai sempre farmi ridere anche quando sono stanco.\n2. Con te non ci si annoia mai.\n3. Sei la persona migliore che potessi incontrare.\n\nManca poco a Natale! 🎄'
-            },
-            
             {
                 day: 22,
                 type: 'scratch',
@@ -717,10 +692,9 @@
             "Questa finestra apparteneva solo al {day} dicembre... ormai è chiusa a chiave nel passato!"
         ];
 
-        // Chiave per salvare i progressi sul telefono (tutte chiuse all'inizio!)
+        // Chiave per salvare i progressi sul telefono
         const STORAGE_KEY = 'winter_advent_opened_v2';
         let openedDays = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        let previewMode = false;
 
         // Timer/audio attivi nella modale da pulire alla chiusura
         let activeCountdownInterval = null;
@@ -730,8 +704,6 @@
 
         // Elementi DOM
         const gridEl = document.getElementById('calendar-grid');
-        const previewToggle = document.getElementById('preview-toggle');
-        const resetBtn = document.getElementById('reset-progress-btn');
         const toastEl = document.getElementById('grinch-toast');
         const toastMsgEl = document.getElementById('grinch-toast-msg');
         const progressBar = document.getElementById('progress-bar');
@@ -753,7 +725,6 @@
          * 'future' -> Giorno futuro (non ancora apribile)
          */
         function getDayStatus(day) {
-            if (previewMode) return 'today';
             if (openedDays.includes(day)) return 'opened';
 
             const now = new Date();
@@ -840,8 +811,7 @@
             const isLocked17Today = (
                 now.getMonth() === 11 &&
                 UNLOCK_AT_17_DAYS.includes(now.getDate()) &&
-                now.getHours() < 17 &&
-                !previewMode
+                now.getHours() < 17
             );
 
             // Ordine cronologico consecutivo dall'1 al 24
@@ -1539,19 +1509,6 @@
             if (e.target === modalEl) closeModal();
         });
 
-        // Toggle Modalità Anteprima
-        previewToggle.addEventListener('change', (e) => {
-            previewMode = e.target.checked;
-            renderCalendar();
-        });
-
-        // Pulsante Reset per richiudere tutte le caselle
-        resetBtn.addEventListener('click', () => {
-            openedDays = [];
-            localStorage.removeItem(STORAGE_KEY);
-            renderCalendar();
-        });
-
         /**
          * ============================================================================
          * ❄️ ANIMAZIONE NEVE SOFFICE SULLO SFONDO
@@ -1715,7 +1672,7 @@
                     now.getHours() >= 17
                 );
 
-                if (!previewMode && (dayChanged || isSpecialAt17)) {
+                if (dayChanged || isSpecialAt17) {
                     renderCalendar();
                 }
 
