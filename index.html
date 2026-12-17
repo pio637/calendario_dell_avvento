@@ -719,12 +719,13 @@
             },
             {
                 day: 18,
-                type: 'coupon',
-                title: 'Aperitivo delle Feste',
-                subtitle: 'INVITO SPECIALE',
-                message: 'Preparati perché questo biglietto vale un brindisi speciale:',
-                couponText: 'Aperitivo natalizio per due con stuzzichini e brindisi tutto offerto da me!',
-                code: 'BRINDISI-21'
+                type: 'waxseal',
+                title: 'Posta per Te 💌',
+                message: 'C’è una lettera sigillata per il 18 dicembre. Tocca il sigillo di ceralacca per aprirla:',
+                sealText: 'M',
+                letterTitle: 'INVITO SUL GHIACCIO ⛸️✨',
+                letterBody: 'Prima cosa: sei bellissima (come sempre).\n\nSeconda cosa: questo weekend si va sul ghiaccio! Preparati a pattinare (e a tenermi la mano per non cadere). ❤️',
+                footerNote: 'Offro io • 18 Dicembre'
             },
             {
                 day: 19,
@@ -1998,6 +1999,63 @@
                 });
             }
 
+            // 19. LA BUSTA DI CERA ('waxseal')
+            if (gift.type === 'waxseal') {
+                const envWrap = document.createElement('div');
+                envWrap.className = 'mt-3 flex flex-col items-center';
+
+                envWrap.innerHTML = `
+                    <div id="wax-envelope" class="relative w-full max-w-xs rounded-2xl bg-gradient-to-b from-[#F5E6C8] to-[#E6D0A7] border-2 border-[#C8963E] p-6 text-center shadow-2xl cursor-pointer transition-all duration-500 overflow-hidden select-none">
+                        <!-- Lembo superiore decorativo della busta -->
+                        <div class="absolute top-0 left-0 right-0 h-14 bg-[#EAD6B0] border-b border-[#C8963E]/40" style="clip-path: polygon(0 0, 50% 100%, 100% 0);"></div>
+
+                        <div id="wax-closed-state" class="relative z-10 flex flex-col items-center py-4 space-y-3">
+                            <span class="text-xs font-bold uppercase tracking-widest text-[#7A2021]">Da: Me • Per: Mari</span>
+                            <button id="wax-seal-btn" type="button" class="w-16 h-16 rounded-full bg-gradient-to-br from-[#B83233] via-[#9E2A2B] to-[#6B1819] border-2 border-[#E6B85C]/80 shadow-[0_6px_18px_rgba(158,42,43,0.65)] text-[#F5E6C8] font-holiday text-2xl font-bold flex items-center justify-center transition-transform hover:scale-105 active:scale-90">
+                                ${gift.sealText || '♥'}
+                            </button>
+                            <span class="text-[11px] font-semibold text-amber-950/75 animate-pulse">👆 Tocca il sigillo per rompere la cera</span>
+                        </div>
+
+                        <div id="wax-open-state" class="hidden relative z-10 text-left space-y-2.5 pt-2">
+                            <div class="text-[10px] font-bold uppercase tracking-widest text-[#9E2A2B] text-center">${gift.letterTitle || 'LETTERA APERTA'}</div>
+                            <p class="font-holiday text-lg sm:text-xl font-bold text-slate-900 leading-snug whitespace-pre-line text-center">${gift.letterBody}</p>
+                            <div class="pt-2 border-t border-amber-900/20 text-[11px] font-semibold text-amber-950/80 text-center">
+                                ${gift.footerNote || 'Buon 18 Dicembre ❤️'}
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                modalBody.appendChild(envWrap);
+
+                const sealBtn = envWrap.querySelector('#wax-seal-btn');
+                const closedState = envWrap.querySelector('#wax-closed-state');
+                const openState = envWrap.querySelector('#wax-open-state');
+                const envCard = envWrap.querySelector('#wax-envelope');
+
+                const breakSeal = () => {
+                    closedState.classList.add('hidden');
+                    openState.classList.remove('hidden');
+                    envCard.classList.remove('cursor-pointer');
+                    scrollModalToElement(openState);
+
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            particleCount: 70,
+                            spread: 75,
+                            origin: { y: 0.65 },
+                            colors: ['#9E2A2B', '#E6B85C', '#FFFDF7']
+                        });
+                    }
+                };
+
+                sealBtn.addEventListener('click', breakSeal);
+                envCard.addEventListener('click', () => {
+                    if (!closedState.classList.contains('hidden')) breakSeal();
+                });
+            }
+            
             modalEl.classList.remove('hidden');
             modalEl.classList.add('flex');
         }
