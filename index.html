@@ -1647,18 +1647,21 @@
                 });
             }
 
-            // 16. CAPSULA DEL TEMPO ('capsule')
+            // 16. CAPSULA DEL TEMPO ('capsule') - con salvataggio permanente in localStorage
             if (gift.type === 'capsule') {
+                const capStorageKey = `winter_advent_capsule_${day}`;
+                const savedText = localStorage.getItem(capStorageKey);
+
                 const capBox = document.createElement('div');
                 capBox.className = 'mt-3 space-y-3';
                 capBox.innerHTML = `
-                    <div id="capsule-form" class="p-4 rounded-xl bg-white/[0.05] border border-white/15 space-y-3">
+                    <div id="capsule-form" class="${savedText ? 'hidden' : ''} p-4 rounded-xl bg-white/[0.05] border border-white/15 space-y-3">
                         <textarea id="capsule-input" rows="3" placeholder="${gift.placeholder || 'Scrivi qui il tuo desiderio per noi...'}" class="w-full p-3 rounded-xl bg-slate-900/85 border border-white/20 text-white text-sm leading-relaxed focus:outline-none focus:border-[#E6B85C] resize-none"></textarea>
                         <button id="capsule-seal-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#E6B85C] to-[#C8963E] text-slate-950 font-bold text-sm shadow-md hover:brightness-110 transition-all active:scale-95">
                             🔒 Sigilla nella Capsula del Tempo
                         </button>
                     </div>
-                    <div id="capsule-sealed" class="hidden p-4 rounded-xl bg-gradient-to-br from-[#F3D078] via-[#E6B85C] to-[#C8963E] text-slate-950 shadow-lg border border-dashed border-slate-900/40 space-y-2">
+                    <div id="capsule-sealed" class="${savedText ? '' : 'hidden'} p-4 rounded-xl bg-gradient-to-br from-[#F3D078] via-[#E6B85C] to-[#C8963E] text-slate-950 shadow-lg border border-dashed border-slate-900/40 space-y-2">
                         <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-slate-900/80">
                             <span>⏳ CAPSULA DEL TEMPO SIGILLATA</span>
                             <span>${day} DIC 2026</span>
@@ -1678,12 +1681,20 @@
                 const sealedEl = capBox.querySelector('#capsule-sealed');
                 const finalTextEl = capBox.querySelector('#capsule-final-text');
 
+                // Se esiste già un testo salvato, lo mostra subito fisso
+                if (savedText) {
+                    finalTextEl.textContent = `«${savedText}»`;
+                }
+
                 sealBtn.addEventListener('click', () => {
                     const text = inputEl.value.trim();
                     if (!text) {
                         inputEl.focus();
                         return;
                     }
+                    // Salva in modo permanente nel browser
+                    localStorage.setItem(capStorageKey, text);
+
                     finalTextEl.textContent = `«${text}»`;
                     formEl.classList.add('hidden');
                     sealedEl.classList.remove('hidden');
