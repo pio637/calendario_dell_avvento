@@ -735,10 +735,12 @@
             },
             {
                 day: 20,
-                type: 'clue',
-                title: 'Controlla la borsa!',
-                message: 'Qualcuno ha lasciato un piccolo extra in giro...',
-                clueBox: '🎁 «Guarda nella tasca interna della tua borsa o dello zaino: c’è qualcosa di buono!»'
+                type: 'puzzle',
+                title: 'Ricomponi lo Scatto 🧩',
+                message: 'Tocca due tessere per scambiarle di posto finché non torna la foto intera:',
+                imageUrl: 'puzzle20.png',
+                gridSize: 4, // 4 = 16 pezzi (puoi mettere 3, 4, 5...)
+                winText: 'Ce l’abbiamo fatta! ❤️'
             },
             {
                 day: 21,
@@ -2065,6 +2067,127 @@
                 envCard.addEventListener('click', () => {
                     if (!closedState.classList.contains('hidden')) breakSeal();
                 });
+            }
+
+            // 21. MINI PUZZLE DINAMICO ('puzzle') - es. 3x3, 4x4, 5x5
+            if (gift.type === 'puzzle') {
+                const size = gift.gridSize || 4; // Default 4x4 = 16 pezzi
+                const totalTiles = size * size;
+
+                const puzzleWrap = document.createElement('div');
+                puzzleWrap.className = 'mt-3 flex flex-col items-center space-y-3';
+
+                const board = document.createElement('div');
+                board.className = 'grid gap-1 w-full max-w-[300px] aspect-square bg-slate-950/80 p-1.5 rounded-xl border border-[#E6B85C]/50 shadow-xl select-none';
+                board.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+                board.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+
+                const statusEl = document.createElement('div');
+                statusEl.className = 'text-xs font-semibold text-[#E6B85C]';
+                statusEl.textContent = `Mosse: 0 • ${totalTiles} pezzi`;
+
+                const winBox = document.createElement('div');
+                winBox.className = 'hidden w-full p-3.5 rounded-xl bg-[#2D5A4C]/60 border border-[#74A892] text-center text-sm font-semibold text-[#F5E6C8]';
+                winBox.textContent = gift.winText || 'Puzzle completato! ✨';
+
+                const shuffleBtn = document.createElement('button');
+                shuffleBtn.type = 'button';
+                shuffleBtn.className = 'px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-slate-200 text-xs font-semibold transition-all';
+                shuffleBtn.textContent = '🔀 Mescola di nuovo';
+
+                let order = Array.from({ length: totalTiles }, (_, i) => i);
+                let selectedPos = null;
+                let moves = 0;
+                let solved = false;
+
+                function shuffleOrder() {
+                    do {
+                        for (let i = order.length - 1; i > 0; i--) {
+                            const j = Math.floor(Math.random() * (i + 1));
+                            [order[i], order[j]] = [order[j], order[i]];
+                        }
+                    } while (order.every((val, idx) => val === idx));
+                }
+
+                function renderBoard() {
+                    board.innerHTML = '';
+                    const posStep = size > 1 ? 100 / (size - 1) : 0;
+
+                    order.forEach((pieceIdx, pos) => {
+                        const tile = document.createElement('button');
+                        tile.type = 'button';
+                        const row = Math.floor(pieceIdx / size);
+                        const col = pieceIdx % size;
+
+                        tile.className = `relative w-full h-full rounded-[4px] overflow-hidden transition-all duration-150 focus:outline-none ${
+                            selectedPos === pos
+                                ? 'ring-2 ring-[#E6B85C] scale-95 z-10 shadow-lg'
+                                : 'hover:brightness-110'
+                        }`;
+                        tile.style.backgroundImage = `url('${gift.imageUrl}')`;
+                        tile.style.backgroundSize = `${size * 100}% ${size * 100}%`;
+                        tile.style.backgroundPosition = `${col * posStep}% ${row * posStep}%`;
+
+                        tile.addEventListener('click', () => {
+                            if (solved) return;
+
+                            if (selectedPos === null) {
+                                selectedPos = pos;
+                                renderBoard();
+                            } else if (selectedPos === pos) {
+                                selectedPos = null;
+                                renderBoard();
+                            } else {
+                                [order[selectedPos], order[pos]] = [order[pos], order[selectedPos]];
+                                selectedPos = null;
+                                moves++;
+                                statusEl.textContent = `Mosse: ${moves} • ${totalTiles} pezzi`;
+                                renderBoard();
+
+                                if (order.every((val, idx) => val === idx)) {
+                                    solved = true;
+                                    statusEl.textContent = `Completato in ${moves} mosse! 🎉`;
+                                    winBox.classList.remove('hidden');
+                                    board.classList.remove('gap-1');
+                                    board.classList.add('gap-0');
+                                    scrollModalToElement(winBox);
+
+                                    if (typeof confetti === 'function') {
+                                        confetti({
+                                            particleCount: 80,
+                                            spread: 80,
+                                            origin: { y: 0.65 },
+                                            colors: ['#E6B85C', '#FFFDF7', '#74A892', '#9E2A2B']
+                                        });
+                                    }
+                                }
+                            }
+                        });
+
+                        board.appendChild(tile);
+                    });
+                }
+
+                shuffleBtn.addEventListener('click', () => {
+                    solved = false;
+                    moves = 0;
+                    selectedPos = null;
+                    statusEl.textContent = `Mosse: 0 • ${totalTiles} pezzi`;
+                    winBox.classList.add('hidden');
+                    board.classList.remove('gap-0');
+                    board.classList.add('gap-1');
+                    shuffleOrder();
+                    renderBoard();
+                });
+
+                shuffleOrder();
+                renderBoard();
+
+                puzzleWrap.appendChild(board);
+                puzzleWrap.appendChild(statusEl);
+                puzzleWrap.appendChild(winBox);
+                puzzleWrap.appendChild(shuffleBtn);
+                modalBody.appendChild(puzzleWrap);
             }
             
             modalEl.classList.remove('hidden');
