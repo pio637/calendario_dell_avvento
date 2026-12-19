@@ -744,9 +744,14 @@
             },
             {
                 day: 21,
-                type: 'letter',
-                title: '3 cose al volo',
-                letterText: '1. Sai sempre farmi ridere anche quando sono stanco.\n2. Con te non ci si annoia mai.\n3. Sei la persona migliore che potessi incontrare.\n\nManca poco a Natale! 🎄'
+                type: 'polaroid_stack',
+                title: 'Rullino di Noi 🎞️',
+                message: 'Tre scatti da sviluppare e sfogliare:',
+                photos: [
+                    { imageUrl: 'foto1.jpeg', caption: 'Prima', date: '09/26' },
+                    { imageUrl: 'foto2.jpeg', caption: 'Noi due', date: '10/26' },
+                    { imageUrl: 'foto3.jpeg', caption: 'Dicembre', date: '12/26' }
+                ]
             },
             {
                 day: 22,
@@ -2067,6 +2072,130 @@
                 envCard.addEventListener('click', () => {
                     if (!closedState.classList.contains('hidden')) breakSeal();
                 });
+            }
+
+            // 20. MAZZO DI POLAROID CON SVILUPPO RULLINO ('polaroid_stack')
+            if (gift.type === 'polaroid_stack') {
+                const photos = gift.photos || [];
+                const stackWrap = document.createElement('div');
+                stackWrap.className = 'mt-3 flex flex-col items-center space-y-4';
+
+                // Fase 1: Pulsante "Sviluppa il rullino"
+                const developBtn = document.createElement('button');
+                developBtn.type = 'button';
+                developBtn.className = 'w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-[#E6B85C] via-[#F3D078] to-[#C8963E] text-slate-950 font-bold text-sm shadow-lg hover:brightness-110 transition-all active:scale-95 flex items-center justify-center gap-2';
+                developBtn.innerHTML = '🎞️ <span>Sviluppa il rullino</span>';
+
+                // Fase 2: Mazzo Polaroid (inizialmente nascosto)
+                const stage = document.createElement('div');
+                stage.className = 'hidden relative w-full max-w-[270px] h-[310px] mx-auto select-none cursor-pointer';
+
+                const counter = document.createElement('div');
+                counter.className = 'hidden text-xs font-semibold text-[#E6B85C]';
+                counter.textContent = `Sviluppo in corso...`;
+
+                const resetBtn = document.createElement('button');
+                resetBtn.type = 'button';
+                resetBtn.className = 'hidden px-4 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/15 text-slate-200 text-xs font-semibold transition-all';
+                resetBtn.textContent = '↺ Rivedile da capo';
+
+                // Crea le card Polaroid impilate dall'ultima alla prima
+                const cards = photos.map((p, idx) => {
+                    const card = document.createElement('div');
+                    const angle = (idx % 2 === 0 ? -1 : 1) * (2 + (idx % 3) * 1.5);
+                    card.className = 'absolute inset-0 bg-[#FAF9F6] p-3 pb-10 rounded-md shadow-[0_14px_30px_rgba(0,0,0,0.55)] border border-slate-200 transition-all duration-500 ease-out flex flex-col';
+                    card.style.zIndex = String(photos.length - idx);
+                    card.style.transform = `rotate(${idx === 0 ? -1.5 : angle}deg)`;
+
+                    card.innerHTML = `
+                        <div class="relative flex-1 w-full bg-slate-900 overflow-hidden rounded-sm">
+                            <img src="${p.imageUrl}" alt="${p.caption || 'Foto'}"
+                                 class="polaroid-img w-full h-full object-cover pointer-events-none transition-all duration-[1800ms] ease-out"
+                                 style="filter: blur(14px) brightness(0.25) sepia(0.6);"
+                                 onerror="this.src='https://placehold.co/400x400/e2e8f0/475569?text=Foto+${idx + 1}'">
+                            ${p.date ? `<span class="absolute bottom-2 right-2 font-mono text-[11px] font-bold tracking-widest text-amber-400/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">${p.date}</span>` : ''}
+                        </div>
+                        <div class="mt-2.5 text-center font-holiday text-xl font-bold text-slate-800 leading-none">
+                            ${p.caption || ''}
+                        </div>
+                    `;
+                    stage.appendChild(card);
+                    return card;
+                });
+
+                let currentIdx = 0;
+                let canSwipe = false;
+
+                // Helper per far "sviluppare" la foto attualmente in cima
+                const developCard = (idx) => {
+                    if (!cards[idx]) return;
+                    const img = cards[idx].querySelector('.polaroid-img');
+                    if (img) {
+                        requestAnimationFrame(() => {
+                            img.style.filter = 'blur(0px) brightness(1) sepia(0.05)';
+                        });
+                    }
+                };
+
+                developBtn.addEventListener('click', () => {
+                    developBtn.classList.add('hidden');
+                    stage.classList.remove('hidden');
+                    counter.classList.remove('hidden');
+                    scrollModalToElement(stage);
+
+                    // Sviluppa subito la prima foto in cima
+                    setTimeout(() => {
+                        developCard(0);
+                    }, 80);
+
+                    setTimeout(() => {
+                        canSwipe = true;
+                        counter.textContent = `Foto 1 di ${photos.length} • tocca per cambiare`;
+                    }, 1200);
+                });
+
+                const nextPhoto = () => {
+                    if (!canSwipe || currentIdx >= cards.length) return;
+                    const activeCard = cards[currentIdx];
+                    const dir = currentIdx % 2 === 0 ? 1 : -1;
+
+                    activeCard.style.transform = `translateX(${dir * 135}%) rotate(${dir * 22}deg)`;
+                    activeCard.style.opacity = '0';
+                    activeCard.style.pointerEvents = 'none';
+
+                    currentIdx++;
+
+                    if (currentIdx < cards.length) {
+                        cards[currentIdx].style.transform = 'rotate(0deg) scale(1.02)';
+                        developCard(currentIdx);
+                        counter.textContent = `Foto ${currentIdx + 1} di ${photos.length} • tocca per cambiare`;
+                    } else {
+                        counter.textContent = 'Fine del rullino 🎞️';
+                        resetBtn.classList.remove('hidden');
+                    }
+                };
+
+                stage.addEventListener('click', nextPhoto);
+
+                resetBtn.addEventListener('click', () => {
+                    currentIdx = 0;
+                    cards.forEach((card, idx) => {
+                        const angle = (idx % 2 === 0 ? -1 : 1) * (2 + (idx % 3) * 1.5);
+                        card.style.opacity = '1';
+                        card.style.pointerEvents = 'auto';
+                        card.style.transform = `rotate(${idx === 0 ? -1.5 : angle}deg)`;
+                        const img = card.querySelector('.polaroid-img');
+                        if (img) img.style.filter = 'blur(0px) brightness(1) sepia(0.05)';
+                    });
+                    counter.textContent = `Foto 1 di ${photos.length} • tocca per cambiare`;
+                    resetBtn.classList.add('hidden');
+                });
+
+                stackWrap.appendChild(developBtn);
+                stackWrap.appendChild(stage);
+                stackWrap.appendChild(counter);
+                stackWrap.appendChild(resetBtn);
+                modalBody.appendChild(stackWrap);
             }
 
             // 21. MINI PUZZLE DINAMICO ('puzzle') - es. 3x3, 4x4, 5x5
