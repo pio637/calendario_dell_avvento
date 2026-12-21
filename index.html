@@ -1872,8 +1872,475 @@
                 });
             }
 
-            // 18. LA SFERA DI NEVE MAGICA (24 Dicembre - 2 Fasi con auto-scroll) ('snowglobe')
+            // 18. LA SFERA DI NEVE MAGICA (24 Dicembre - Sfera -> Assemblaggio dal vivo in proiezione) ('snowglobe')
             if (gift.type === 'snowglobe') {
+                // Stili della proiezione a schermo intero (iniettati una sola volta)
+                if (!document.getElementById('vigilia-projection-styles')) {
+                    const projStyle = document.createElement('style');
+                    projStyle.id = 'vigilia-projection-styles';
+                    projStyle.textContent = `
+                        @keyframes projBeamPulse {
+                            0%, 100% { opacity: 0.72; transform: translateX(-50%) scaleX(1); }
+                            50% { opacity: 0.94; transform: translateX(-50%) scaleX(1.045); }
+                        }
+                        @keyframes projLampFlicker {
+                            0%, 100% { opacity: 0.97; }
+                            19% { opacity: 1; }
+                            31% { opacity: 0.89; }
+                            33% { opacity: 0.99; }
+                            68% { opacity: 0.93; }
+                            71% { opacity: 1; }
+                        }
+                        @keyframes projMoteDrift {
+                            0% { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+                            20% { opacity: 0.9; }
+                            80% { opacity: 0.55; }
+                            100% { transform: translate3d(var(--dx, 14px), -170px, 0) scale(1.15); opacity: 0; }
+                        }
+                        @keyframes projPetalFall {
+                            0% { transform: translate3d(0, -10vh, 0) rotate(0deg); opacity: 0; }
+                            14% { opacity: 0.75; }
+                            86% { opacity: 0.5; }
+                            100% { transform: translate3d(var(--pdx, 32px), 110vh, 0) rotate(240deg); opacity: 0; }
+                        }
+                        @keyframes projLightSweep {
+                            0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+                            25% { opacity: 0.36; }
+                            75% { opacity: 0.22; }
+                            100% { transform: translateX(240%) skewX(-18deg); opacity: 0; }
+                        }
+                        @keyframes projCinch {
+                            0% { transform: scale(1, 1); }
+                            45% { transform: scale(0.955, 1.022); }
+                            100% { transform: scale(1, 1); }
+                        }
+                        @keyframes projSway {
+                            0% { transform: rotate(-1.6deg); }
+                            100% { transform: rotate(1.6deg); }
+                        }
+                        .proj-beam {
+                            animation: projBeamPulse 5.5s ease-in-out infinite;
+                        }
+                        .proj-flicker {
+                            animation: projLampFlicker 6s ease-in-out infinite;
+                        }
+                        .proj-cinch {
+                            animation: projCinch 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+                        }
+                        .proj-sway {
+                            animation: projSway 2.9s ease-in-out infinite alternate;
+                        }
+                        .proj-sweep-active {
+                            animation: projLightSweep 1.6s ease-out forwards;
+                        }
+                    `;
+                    document.head.appendChild(projStyle);
+                }
+
+                const makeStem = (hx, hy, bx, by, cxOffset = 0, color = '#2D5A4C') => {
+                    const mx = (hx + bx) / 2 + cxOffset;
+                    const my = (hy + by) / 2;
+                    return `<path d="M${hx} ${hy + 4} Q${mx} ${my} ${bx} ${by}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round"/>`;
+                };
+
+                const makeRoseUnit = ({ x, y, s, bx, by, curve, stemColor, dx, dy, rot, outer, stroke, mid, swirl1, swirl2, center }) => `
+                    <g class="bf-flower-unit" style="opacity:0;transform:translate(${dx}px,${dy}px) rotate(${rot}deg) scale(0.86);transform-box:view-box;transform-origin:120px 176px;transition:opacity 0.42s ease,transform 0.88s cubic-bezier(0.22,1,0.36,1);">
+                        ${makeStem(x, y, bx, by, curve, stemColor)}
+                        <g transform="translate(${x}, ${y}) scale(${s})">
+                            <circle cx="0" cy="-7.5" r="9.5" fill="${outer}" stroke="${stroke}" stroke-width="0.8"/>
+                            <circle cx="7.2" cy="-2.5" r="9.5" fill="${outer}" stroke="${stroke}" stroke-width="0.8"/>
+                            <circle cx="4.6" cy="6.5" r="9.5" fill="${outer}" stroke="${stroke}" stroke-width="0.8"/>
+                            <circle cx="-4.6" cy="6.5" r="9.5" fill="${outer}" stroke="${stroke}" stroke-width="0.8"/>
+                            <circle cx="-7.2" cy="-2.5" r="9.5" fill="${outer}" stroke="${stroke}" stroke-width="0.8"/>
+                            <circle cx="0" cy="0" r="10.2" fill="${mid}"/>
+                            <path d="M-7 -1 C-7 -7.5, 7 -7.5, 7 -1 C7 5, 1.5 7.5, -3 5.5" fill="none" stroke="${swirl1}" stroke-width="2.4" stroke-linecap="round"/>
+                            <path d="M-3.5 0 C-3.5 -4.2, 4.2 -3.6, 3.6 1.8 C2.8 4.4, -1.6 4.4, -1.8 1" fill="none" stroke="${swirl2}" stroke-width="1.9" stroke-linecap="round"/>
+                            <circle cx="0" cy="0" r="2.6" fill="${center}"/>
+                        </g>
+                    </g>
+                `;
+
+                const makeDaisyUnit = ({ x, y, s, bx, by, curve, stemColor, dx, dy, rot }) => `
+                    <g class="bf-flower-unit" style="opacity:0;transform:translate(${dx}px,${dy}px) rotate(${rot}deg) scale(0.86);transform-box:view-box;transform-origin:120px 176px;transition:opacity 0.4s ease,transform 0.85s cubic-bezier(0.22,1,0.36,1);">
+                        ${makeStem(x, y, bx, by, curve, stemColor)}
+                        <g transform="translate(${x}, ${y}) scale(${s})">
+                            <ellipse cx="0" cy="-9" rx="4.2" ry="7.2" fill="#FFFDF7" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="0" cy="9" rx="4.2" ry="7.2" fill="#FFFDF7" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="-9" cy="0" rx="7.2" ry="4.2" fill="#FFFDF7" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="9" cy="0" rx="7.2" ry="4.2" fill="#FFFDF7" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="-6.3" cy="-6.3" rx="4" ry="6.8" transform="rotate(-45 -6.3 -6.3)" fill="#FAF4E8" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="6.3" cy="-6.3" rx="4" ry="6.8" transform="rotate(45 6.3 -6.3)" fill="#FAF4E8" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="-6.3" cy="6.3" rx="4" ry="6.8" transform="rotate(45 -6.3 6.3)" fill="#FAF4E8" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <ellipse cx="6.3" cy="6.3" rx="4" ry="6.8" transform="rotate(-45 6.3 6.3)" fill="#FAF4E8" stroke="#E6D8BE" stroke-width="0.6"/>
+                            <circle cx="0" cy="0" r="4.8" fill="#E6B85C"/>
+                            <circle cx="-1.3" cy="-1.2" r="1.3" fill="#FFF1CC"/>
+                        </g>
+                    </g>
+                `;
+
+                const makeSparkle = (x, y, s, color = '#E6B85C') => `
+                    <g transform="translate(${x}, ${y}) scale(${s})">
+                        <g class="bf-sparkle" style="opacity:0;transform:scale(0.2);transform-box:fill-box;transform-origin:center;transition:opacity 0.5s ease,transform 0.55s cubic-bezier(0.34,1.56,0.64,1);">
+                            <path d="M0 -6 Q0.8 -0.8 6 0 Q0.8 0.8 0 6 Q-0.8 0.8 -6 0 Q-0.8 -0.8 0 -6 Z" fill="${color}"/>
+                        </g>
+                    </g>
+                `;
+
+                const buildBouquetSvg = () => `
+                    <svg id="bf-sway-svg" viewBox="0 0 240 240" class="w-[min(82vw,370px)] h-[min(82vw,370px)] max-h-[50dvh] relative z-10 overflow-visible" style="transform-origin:120px 212px;filter:drop-shadow(0 0 34px rgba(230,184,92,0.34)) drop-shadow(0 22px 35px rgba(0,0,0,0.6));">
+                        <g id="bf-cinch-group" style="transform-box:view-box;transform-origin:120px 176px;">
+                            <!-- 1. Carta kraft posteriore che sale dietro ai fiori -->
+                            <g id="bf-wrap-back" style="opacity:0;transform:translate(0px,64px) scale(0.72);transform-box:view-box;transform-origin:120px 205px;transition:opacity 0.55s ease,transform 0.78s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M120 162 L48 98 Q70 78 96 90 L120 132 Z" fill="#C9AD82"/>
+                                <path d="M120 162 L192 98 Q170 78 144 90 L120 132 Z" fill="#D4BA91"/>
+                            </g>
+
+                            <!-- 2. Velo di carta crema che si apre attorno alle corolle -->
+                            <g id="bf-tissue-back" style="opacity:0;transform:translate(0px,34px) scaleY(0.45);transform-box:view-box;transform-origin:120px 158px;transition:opacity 0.5s ease,transform 0.72s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M60 124 Q68 100 88 110 Q106 94 120 104 Q134 94 152 110 Q172 100 180 124 L152 158 L88 158 Z" fill="#FAF3E3" opacity="0.96"/>
+                            </g>
+
+                            <!-- 3. Foglie e nebbiolina che si infilano dietro i fiori -->
+                            <g id="bf-foliage-left" style="opacity:0;transform:translate(-66px,-12px) rotate(-18deg);transform-box:view-box;transform-origin:120px 176px;transition:opacity 0.5s ease,transform 0.78s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M114 96 Q98 66 102 44 Q118 62 114 96 Z" fill="#74A892"/>
+                                <path d="M105 112 Q80 88 76 62 Q100 72 105 112 Z" fill="#2D5A4C"/>
+                                <path d="M95 126 Q62 114 54 90 Q82 96 95 126 Z" fill="#3B7361"/>
+                                <path d="M92 134 Q68 134 58 118 Q80 116 92 134 Z" fill="#23483D"/>
+                            </g>
+                            <g id="bf-foliage-right" style="opacity:0;transform:translate(66px,-12px) rotate(18deg);transform-box:view-box;transform-origin:120px 176px;transition:opacity 0.5s ease,transform 0.78s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M126 96 Q142 66 138 44 Q122 62 126 96 Z" fill="#74A892"/>
+                                <path d="M135 112 Q160 88 164 62 Q140 72 135 112 Z" fill="#2D5A4C"/>
+                                <path d="M145 126 Q178 114 186 90 Q158 96 145 126 Z" fill="#3B7361"/>
+                                <path d="M148 134 Q172 134 182 118 Q160 116 148 134 Z" fill="#23483D"/>
+                            </g>
+                            <g id="bf-babys-breath" style="opacity:0;transform:translate(0px,-48px) scale(0.84);transform-box:view-box;transform-origin:120px 110px;transition:opacity 0.5s ease,transform 0.72s cubic-bezier(0.22,1,0.36,1);">
+                                <g stroke="#74A892" stroke-width="1.3" stroke-linecap="round">
+                                    <line x1="102" y1="102" x2="62" y2="62"/>
+                                    <line x1="138" y1="102" x2="178" y2="62"/>
+                                    <line x1="120" y1="90" x2="120" y2="36"/>
+                                </g>
+                                <g fill="#FFFDF7">
+                                    <circle cx="62" cy="62" r="3.4"/>
+                                    <circle cx="71" cy="56" r="2.7"/>
+                                    <circle cx="56" cy="70" r="2.6"/>
+                                    <circle cx="68" cy="71" r="2.4" fill="#E6B85C"/>
+                                    <circle cx="178" cy="62" r="3.4"/>
+                                    <circle cx="169" cy="56" r="2.7"/>
+                                    <circle cx="184" cy="70" r="2.6"/>
+                                    <circle cx="172" cy="71" r="2.4" fill="#E6B85C"/>
+                                    <circle cx="120" cy="34" r="3.2"/>
+                                    <circle cx="112" cy="43" r="2.5"/>
+                                    <circle cx="128" cy="42" r="2.5" fill="#E6B85C"/>
+                                </g>
+                            </g>
+
+                            <!-- 4. I 10 fiori (corolla + gambo) che volano insieme e formano il mazzo -->
+                            ${makeRoseUnit({ x: 96, y: 70, s: 0.92, bx: 126, by: 224, curve: -4, stemColor: '#244A3E', dx: -92, dy: -58, rot: -26, outer: '#D9787E', stroke: '#B8555C', mid: '#EC9A9F', swirl1: '#FAD0D2', swirl2: '#FFF5F5', center: '#B84A52' })}
+                            ${makeRoseUnit({ x: 144, y: 70, s: 0.92, bx: 114, by: 224, curve: 4, stemColor: '#244A3E', dx: 92, dy: -58, rot: 26, outer: '#F0DEC0', stroke: '#D5BA90', mid: '#FAF0DC', swirl1: '#DFC498', swirl2: '#FFFFFF', center: '#E6B85C' })}
+                            ${makeDaisyUnit({ x: 120, y: 62, s: 0.62, bx: 120, by: 227, curve: 1, stemColor: '#2D5A4C', dx: 0, dy: -98, rot: -12 })}
+                            ${makeRoseUnit({ x: 74, y: 102, s: 0.84, bx: 124, by: 226, curve: -6, stemColor: '#346958', dx: -108, dy: 12, rot: -34, outer: '#E0AE4E', stroke: '#B88424', mid: '#F1CA78', swirl1: '#FFF1CC', swirl2: '#D1942C', center: '#9E6810' })}
+                            ${makeRoseUnit({ x: 166, y: 102, s: 0.84, bx: 116, by: 226, curve: 6, stemColor: '#346958', dx: 108, dy: 12, rot: 34, outer: '#D9787E', stroke: '#B8555C', mid: '#EC9A9F', swirl1: '#FAD0D2', swirl2: '#FFF5F5', center: '#B84A52' })}
+                            ${makeDaisyUnit({ x: 86, y: 86, s: 0.5, bx: 123, by: 225, curve: -3, stemColor: '#2D5A4C', dx: -88, dy: -34, rot: -20 })}
+                            ${makeDaisyUnit({ x: 154, y: 86, s: 0.5, bx: 117, by: 225, curve: 3, stemColor: '#2D5A4C', dx: 88, dy: -34, rot: 20 })}
+                            ${makeRoseUnit({ x: 94, y: 114, s: 0.92, bx: 122, by: 228, curve: -3, stemColor: '#3B7361', dx: -82, dy: 52, rot: -22, outer: '#F0DEC0', stroke: '#D5BA90', mid: '#FAF0DC', swirl1: '#DFC498', swirl2: '#FFFFFF', center: '#E6B85C' })}
+                            ${makeRoseUnit({ x: 146, y: 114, s: 0.92, bx: 118, by: 228, curve: 3, stemColor: '#3B7361', dx: 82, dy: 52, rot: 22, outer: '#9E2A2B', stroke: '#7A1C1D', mid: '#B83233', swirl1: '#E06364', swirl2: '#F29B9B', center: '#7A1C1D' })}
+                            ${makeRoseUnit({ x: 120, y: 92, s: 1.15, bx: 120, by: 230, curve: 0, stemColor: '#2D5A4C', dx: 0, dy: -86, rot: 8, outer: '#9E2A2B', stroke: '#7A1C1D', mid: '#B83233', swirl1: '#E06364', swirl2: '#F29B9B', center: '#E6B85C' })}
+
+                            <!-- 5. Lembo sinistro della carta kraft che si avvolge -->
+                            <g id="bf-flap-left" style="opacity:0;transform:translate(-86px,24px) rotate(-28deg) scaleX(0.48);transform-box:view-box;transform-origin:112px 215px;transition:opacity 0.45s ease,transform 0.85s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M64 128 Q106 144 148 164 L128 215 L112 215 Z" fill="#D2B58A" stroke="#B29467" stroke-width="1"/>
+                                <path d="M84 138 L117 206" fill="none" stroke="rgba(140,108,68,0.28)" stroke-width="1"/>
+                            </g>
+
+                            <!-- 6. Lembo destro della carta kraft che si richiude incrociando sopra -->
+                            <g id="bf-flap-right" style="opacity:0;transform:translate(86px,24px) rotate(28deg) scaleX(0.48);transform-box:view-box;transform-origin:128px 215px;transition:opacity 0.45s ease,transform 0.85s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M176 128 Q132 146 92 172 L112 215 L128 215 Z" fill="#EAD8B7" stroke="#BEA276" stroke-width="1"/>
+                                <path d="M156 138 L123 206" fill="none" stroke="rgba(160,126,82,0.24)" stroke-width="1"/>
+                            </g>
+
+                            <!-- 7. Fascia del nastro che stringe la carta -->
+                            <g id="bf-ribbon-band" style="opacity:0;transform:scaleX(0.05);transform-box:view-box;transform-origin:120px 176px;transition:opacity 0.3s ease,transform 0.52s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M88 168 Q120 176 152 168 L149 177 Q120 185 91 177 Z" fill="#9E2A2B" stroke="#E6B85C" stroke-width="0.8"/>
+                            </g>
+
+                            <!-- 8. Code del nastro che scendono -->
+                            <g id="bf-ribbon-tails" style="opacity:0;transform:translate(0px,-6px) scaleY(0.1);transform-box:view-box;transform-origin:120px 178px;transition:opacity 0.35s ease,transform 0.5s cubic-bezier(0.22,1,0.36,1);">
+                                <path d="M117 177 Q108 196 102 208 L110 205 L112 211 Q116 196 120 179 Z" fill="#8B2324"/>
+                                <path d="M123 177 Q132 196 138 208 L130 205 L128 211 Q124 196 120 179 Z" fill="#9E2A2B"/>
+                            </g>
+
+                            <!-- 9. Fiocco bordeaux-oro che si chiude -->
+                            <g id="bf-ribbon-bow" style="opacity:0;transform:scale(0.18);transform-box:view-box;transform-origin:120px 176px;transition:opacity 0.35s ease,transform 0.55s cubic-bezier(0.34,1.56,0.64,1);">
+                                <path d="M118 175 C100 162, 86 172, 92 182 C97 190, 111 184, 118 178 Z" fill="#B83233" stroke="#E6B85C" stroke-width="0.8"/>
+                                <path d="M122 175 C140 162, 154 172, 148 182 C143 190, 129 184, 122 178 Z" fill="#B83233" stroke="#E6B85C" stroke-width="0.8"/>
+                                <ellipse cx="120" cy="176" rx="6.5" ry="5.5" fill="#9E2A2B" stroke="#E6B85C" stroke-width="1"/>
+                            </g>
+
+                            <!-- 10. Scintille -->
+                            ${makeSparkle(46, 58, 1.15, '#E6B85C')}
+                            ${makeSparkle(194, 52, 1.25, '#FFF8EB')}
+                            ${makeSparkle(78, 28, 0.9, '#E6B85C')}
+                            ${makeSparkle(166, 34, 0.95, '#FFF8EB')}
+                        </g>
+                    </svg>
+                `;
+
+                const openFullscreenProjection = () => {
+                    const existing = document.getElementById('vigilia-projection-overlay');
+                    if (existing) existing.remove();
+
+                    const prevBodyOverflow = document.body.style.overflow;
+                    document.body.style.overflow = 'hidden';
+
+                    const timers = [];
+                    const addTimer = (fn, ms) => {
+                        const id = setTimeout(fn, ms);
+                        timers.push(id);
+                        return id;
+                    };
+
+                    const motesHtml = Array.from({ length: 24 }, (_, idx) => {
+                        const left = 18 + Math.random() * 64;
+                        const top = 20 + Math.random() * 72;
+                        const size = (1.5 + Math.random() * 2.8).toFixed(1);
+                        const dur = (5 + Math.random() * 6).toFixed(2);
+                        const delay = (Math.random() * 4).toFixed(2);
+                        const dx = Math.round((Math.random() - 0.5) * 44);
+                        const color = idx % 3 === 0 ? 'rgba(255,248,235,0.9)' : 'rgba(230,184,92,0.85)';
+                        return `<span style="position:absolute;left:${left.toFixed(1)}%;top:${top.toFixed(1)}%;width:${size}px;height:${size}px;border-radius:999px;background:${color};box-shadow:0 0 8px ${color};--dx:${dx}px;opacity:0;animation:projMoteDrift ${dur}s linear ${delay}s infinite;"></span>`;
+                    }).join('');
+
+                    const petalColors = ['#B83233', '#EC9A9F', '#FAF0DC', '#E6B85C'];
+                    const petalsHtml = Array.from({ length: 12 }, (_, idx) => {
+                        const left = 4 + Math.random() * 92;
+                        const dur = (8 + Math.random() * 5).toFixed(2);
+                        const delay = (0.8 + Math.random() * 5).toFixed(2);
+                        const dx = Math.round((Math.random() - 0.5) * 90);
+                        const size = Math.round(7 + Math.random() * 6);
+                        const col = petalColors[idx % petalColors.length];
+                        return `<span style="position:absolute;left:${left.toFixed(1)}%;top:0;width:${size}px;height:${Math.round(size * 0.65)}px;border-radius:60% 40% 60% 40%;background:${col};opacity:0;--pdx:${dx}px;filter:blur(0.4px);animation:projPetalFall ${dur}s ease-in-out ${delay}s infinite;"></span>`;
+                    }).join('');
+
+                    const overlay = document.createElement('div');
+                    overlay.id = 'vigilia-projection-overlay';
+                    overlay.setAttribute('role', 'dialog');
+                    overlay.setAttribute('aria-modal', 'true');
+                    overlay.style.cssText = 'position:fixed;inset:0;z-index:1200;background:#02050c;opacity:0;transition:opacity 0.55s ease;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;';
+
+                    overlay.innerHTML = `
+                        <!-- Sfondo fisso con cono di luce, pulviscolo e grana proiettore -->
+                        <div class="pointer-events-none" style="position:fixed;inset:0;overflow:hidden;">
+                            <div style="position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(130vw,860px);height:min(130vw,860px);border-radius:999px;background:radial-gradient(circle,rgba(230,184,92,0.22) 0%,rgba(116,168,146,0.09) 34%,rgba(19,34,56,0.12) 58%,transparent 75%);filter:blur(18px);"></div>
+                            <div style="position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:110px;height:28px;border-radius:999px;background:radial-gradient(circle,rgba(255,250,230,0.95) 0%,rgba(230,184,92,0.45) 45%,transparent 75%);filter:blur(5px);"></div>
+                            <div class="proj-beam" style="position:absolute;left:50%;top:-10px;width:min(145vw,920px);height:112vh;clip-path:polygon(45% 0%,55% 0%,100% 100%,0% 100%);background:linear-gradient(180deg,rgba(255,248,225,0.28) 0%,rgba(230,184,92,0.13) 38%,rgba(116,168,146,0.05) 72%,transparent 100%);filter:blur(10px);"></div>
+                            <div class="proj-flicker" style="position:absolute;left:50%;top:-10px;transform:translateX(-50%);width:min(95vw,560px);height:92vh;clip-path:polygon(44% 0%,56% 0%,92% 100%,8% 100%);background:linear-gradient(180deg,rgba(255,253,242,0.2) 0%,rgba(230,184,92,0.09) 46%,transparent 92%);filter:blur(16px);"></div>
+                            ${motesHtml}
+                            ${petalsHtml}
+                            <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,0.018) 0px,rgba(255,255,255,0.018) 1px,transparent 1px,transparent 3px);"></div>
+                            <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 50% 44%,transparent 42%,rgba(2,5,12,0.88) 100%);"></div>
+                        </div>
+
+                        <button id="proj-close-top" type="button" aria-label="Chiudi proiezione" style="position:fixed;top:max(1rem,env(safe-area-inset-top));right:max(1rem,env(safe-area-inset-right));z-index:30;" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-[#FFF8EB] backdrop-blur-md flex items-center justify-center text-base shadow-lg transition-all active:scale-95">
+                            ✕
+                        </button>
+
+                        <div class="proj-flicker relative z-10 min-h-full w-full flex flex-col items-center justify-center px-5 pt-14 pb-10 text-center">
+                            <div id="proj-bouquet-stage" class="relative flex items-center justify-center">
+                                <div id="proj-halo" class="pointer-events-none absolute w-[min(76vw,340px)] h-[min(76vw,340px)] rounded-full bg-[radial-gradient(circle,rgba(255,244,214,0.28)_0%,rgba(230,184,92,0.1)_48%,transparent_72%)] blur-xl opacity-0 transition-opacity duration-700"></div>
+
+                                ${buildBouquetSvg()}
+
+                                <div class="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
+                                    <div id="proj-light-sweep" style="position:absolute;top:-20%;left:0;width:36%;height:140%;background:linear-gradient(90deg,transparent,rgba(255,250,235,0.48),transparent);opacity:0;"></div>
+                                </div>
+                            </div>
+
+                            <p id="proj-caption" class="mt-2 text-xs sm:text-sm font-semibold tracking-[0.16em] uppercase text-[#E6B85C]/90 opacity-0 translate-y-2 transition-all duration-700" style="text-shadow:0 0 18px rgba(230,184,92,0.65);">
+                                Intanto tieni questi ✨
+                            </p>
+
+                            <div id="proj-divider" class="my-4 h-px bg-gradient-to-r from-transparent via-[#E6B85C] to-transparent transition-all duration-700 ease-out" style="width:0px;box-shadow:0 0 12px rgba(230,184,92,0.8);"></div>
+
+                            <div id="proj-final-text" class="max-w-lg mx-auto space-y-2.5 opacity-0 translate-y-3 transition-all duration-900 ease-out">
+                                <div class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.22em] text-[#E6B85C]" style="text-shadow:0 0 14px rgba(230,184,92,0.75);">
+                                    ${gift.finalRevealTitle || 'BUONA VIGILIA'}
+                                </div>
+                                <p class="font-holiday text-2xl sm:text-4xl font-semibold text-[#FFFDF7] leading-snug" style="text-shadow:0 0 24px rgba(255,244,214,0.35),0 2px 12px rgba(0,0,0,0.85);">
+                                    ${gift.finalRevealText}
+                                </p>
+                            </div>
+
+                            <div id="proj-controls" class="mt-8 flex items-center justify-center gap-3 opacity-0 transition-opacity duration-700">
+                                <button id="proj-replay-btn" type="button" class="px-4 py-2 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-[#E6B85C]/40 text-[#F5E6C8] text-xs font-semibold backdrop-blur-md transition-all active:scale-95">
+                                    ↺ Rivedi
+                                </button>
+                                <button id="proj-done-btn" type="button" class="px-5 py-2 rounded-full bg-gradient-to-r from-[#E6B85C] to-[#C8963E] text-slate-950 text-xs font-bold shadow-lg hover:brightness-110 transition-all active:scale-95">
+                                    Torna alla casella
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    document.body.appendChild(overlay);
+
+                    const closeTopBtn = overlay.querySelector('#proj-close-top');
+                    const doneBtn = overlay.querySelector('#proj-done-btn');
+                    const replayBtn = overlay.querySelector('#proj-replay-btn');
+                    const haloEl = overlay.querySelector('#proj-halo');
+                    const bouquetSvg = overlay.querySelector('#bf-sway-svg');
+                    const cinchGroup = overlay.querySelector('#bf-cinch-group');
+                    const wrapBack = overlay.querySelector('#bf-wrap-back');
+                    const tissueBack = overlay.querySelector('#bf-tissue-back');
+                    const foliageLeft = overlay.querySelector('#bf-foliage-left');
+                    const foliageRight = overlay.querySelector('#bf-foliage-right');
+                    const babysBreath = overlay.querySelector('#bf-babys-breath');
+                    const flapLeft = overlay.querySelector('#bf-flap-left');
+                    const flapRight = overlay.querySelector('#bf-flap-right');
+                    const ribbonBand = overlay.querySelector('#bf-ribbon-band');
+                    const ribbonTails = overlay.querySelector('#bf-ribbon-tails');
+                    const ribbonBow = overlay.querySelector('#bf-ribbon-bow');
+                    const lightSweep = overlay.querySelector('#proj-light-sweep');
+                    const captionEl = overlay.querySelector('#proj-caption');
+                    const dividerEl = overlay.querySelector('#proj-divider');
+                    const finalTextEl = overlay.querySelector('#proj-final-text');
+                    const controlsEl = overlay.querySelector('#proj-controls');
+
+                    const closeProjection = () => {
+                        timers.forEach(clearTimeout);
+                        timers.length = 0;
+                        window.removeEventListener('keydown', onKeyDown);
+                        overlay.style.opacity = '0';
+                        document.body.style.overflow = prevBodyOverflow;
+                        setTimeout(() => overlay.remove(), 450);
+                    };
+
+                    const onKeyDown = (e) => {
+                        if (e.key === 'Escape') closeProjection();
+                    };
+
+                    closeTopBtn.addEventListener('click', closeProjection);
+                    doneBtn.addEventListener('click', closeProjection);
+                    replayBtn.addEventListener('click', () => {
+                        closeProjection();
+                        setTimeout(openFullscreenProjection, 480);
+                    });
+                    window.addEventListener('keydown', onKeyDown);
+
+                    // 1. Accensione proiettore e alone centrale
+                    requestAnimationFrame(() => {
+                        overlay.style.opacity = '1';
+                    });
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        haloEl.style.opacity = '1';
+                    }, 180);
+
+                    // 2. I 10 fiori (con gambo) arrivano da tutte le direzioni e si uniscono
+                    const flowerUnits = overlay.querySelectorAll('.bf-flower-unit');
+                    flowerUnits.forEach((unit, idx) => {
+                        const delay = idx === flowerUnits.length - 1 ? 1160 : 260 + idx * 95;
+                        addTimer(() => {
+                            if (!overlay.isConnected) return;
+                            unit.style.opacity = '1';
+                            unit.style.transform = 'translate(0px,0px) rotate(0deg) scale(1)';
+                        }, delay);
+                    });
+
+                    // 3. Foglie e nebbiolina si infilano dietro per completare il mazzo
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        foliageLeft.style.opacity = '1';
+                        foliageLeft.style.transform = 'translate(0px,0px) rotate(0deg)';
+                        foliageRight.style.opacity = '1';
+                        foliageRight.style.transform = 'translate(0px,0px) rotate(0deg)';
+                    }, 1300);
+
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        babysBreath.style.opacity = '1';
+                        babysBreath.style.transform = 'translate(0px,0px) scale(1)';
+                    }, 1480);
+
+                    // 4. La carta kraft posteriore sale dietro ai fiori + velo crema
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        wrapBack.style.opacity = '1';
+                        wrapBack.style.transform = 'translate(0px,0px) scale(1)';
+                    }, 1680);
+
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        tissueBack.style.opacity = '1';
+                        tissueBack.style.transform = 'translate(0px,0px) scaleY(1)';
+                    }, 1850);
+
+                    // 5. I due lembi frontali della carta si ripiegano e si incrociano
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        flapLeft.style.opacity = '1';
+                        flapLeft.style.transform = 'translate(0px,0px) rotate(0deg) scaleX(1)';
+                    }, 2080);
+
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        flapRight.style.opacity = '1';
+                        flapRight.style.transform = 'translate(0px,0px) rotate(0deg) scaleX(1)';
+                    }, 2350);
+
+                    // 6. Il nastro fascia la carta con una leggera stretta ("cinch")
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        ribbonBand.style.opacity = '1';
+                        ribbonBand.style.transform = 'scaleX(1)';
+                        cinchGroup.classList.add('proj-cinch');
+                    }, 2860);
+
+                    // 7. Code del nastro, fiocco e coriandoli sopra la proiezione
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        ribbonTails.style.opacity = '1';
+                        ribbonTails.style.transform = 'translate(0px,0px) scaleY(1)';
+                        ribbonBow.style.opacity = '1';
+                        ribbonBow.style.transform = 'scale(1)';
+                        if (typeof confetti === 'function') {
+                            confetti({
+                                zIndex: 9999,
+                                particleCount: 110,
+                                spread: 100,
+                                origin: { y: 0.48 },
+                                colors: ['#B83233', '#FFF8EB', '#E6B85C', '#74A892', '#EC9A9F']
+                            });
+                        }
+                    }, 3080);
+
+                    // 8. Scintille, lampo di luce sul mazzo, dondolio leggero e didascalia
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        overlay.querySelectorAll('.bf-sparkle').forEach((sp, i) => {
+                            addTimer(() => {
+                                if (!overlay.isConnected) return;
+                                sp.style.opacity = '1';
+                                sp.style.transform = 'scale(1)';
+                            }, i * 80);
+                        });
+                        lightSweep.classList.add('proj-sweep-active');
+                        bouquetSvg.classList.add('proj-sway');
+                        captionEl.classList.remove('opacity-0', 'translate-y-2');
+                    }, 3320);
+
+                    // 9. Riga dorata, frase finale proiettata e controlli
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        dividerEl.style.width = 'min(48vw, 180px)';
+                        finalTextEl.classList.remove('opacity-0', 'translate-y-3');
+                    }, 3760);
+
+                    addTimer(() => {
+                        if (!overlay.isConnected) return;
+                        controlsEl.classList.remove('opacity-0');
+                    }, 4300);
+                };
+
                 const globeWrap = document.createElement('div');
                 globeWrap.className = 'mt-2.5 flex flex-col items-center space-y-3';
 
@@ -1913,7 +2380,7 @@
                         </div>
                     </div>
 
-                    <!-- Fase 2: Dedica della Vigilia & Rivelazione Finale -->
+                    <!-- Fase 2: Dedica della Vigilia & Pulsante Proiezione -->
                     <div id="snowglobe-finale" class="hidden w-full space-y-2.5">
                         <div class="p-3.5 rounded-xl bg-[#F5E6C8]/[0.08] border border-[#E6B85C]/40 text-center">
                             <div id="snowglobe-letter" class="font-holiday text-lg sm:text-xl text-[#F5E6C8] leading-snug space-y-1.5"></div>
@@ -1922,11 +2389,6 @@
                         <button id="snowglobe-reveal-btn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#E6B85C] via-[#F3D078] to-[#C8963E] text-slate-950 font-bold text-sm shadow-lg hover:brightness-110 transition-all active:scale-95">
                             ✨ Scopri il Regalo della Vigilia ✨
                         </button>
-
-                        <div id="snowglobe-real-box" class="hidden p-3.5 rounded-xl bg-gradient-to-br from-[#2D5A4C] to-[#1B3A30] border-2 border-[#E6B85C] text-center space-y-1 shadow-xl">
-                            <div class="text-[11px] font-bold uppercase tracking-widest text-[#E6B85C]">${gift.finalRevealTitle || 'BUONA VIGILIA'}</div>
-                            <p class="text-sm font-semibold text-white leading-relaxed">${gift.finalRevealText}</p>
-                        </div>
                     </div>
                 `;
 
@@ -1941,7 +2403,6 @@
                 const finaleEl = globeWrap.querySelector('#snowglobe-finale');
                 const letterEl = globeWrap.querySelector('#snowglobe-letter');
                 const revealBtn = globeWrap.querySelector('#snowglobe-reveal-btn');
-                const realBox = globeWrap.querySelector('#snowglobe-real-box');
 
                 const gFlakes = Array.from({ length: 44 }, () => ({
                     x: Math.random() * 176,
@@ -1997,11 +2458,13 @@
                         }
 
                         setTimeout(() => {
+                            if (!finaleEl.isConnected) return;
                             finaleEl.classList.remove('hidden');
                             scrollModalToElement(finaleEl);
                             const lines = gift.letterLines || [];
                             lines.forEach((line, i) => {
                                 setTimeout(() => {
+                                    if (!letterEl.isConnected) return;
                                     const p = document.createElement('p');
                                     p.textContent = line;
                                     p.className = 'opacity-0 transition-opacity duration-700';
@@ -2028,16 +2491,8 @@
                     if (isRubbing) boostGlobe(2.5);
                 });
 
-                revealBtn.addEventListener('click', () => {
-                    revealBtn.classList.add('hidden');
-                    realBox.classList.remove('hidden');
-                    scrollModalToElement(realBox);
-                    if (typeof confetti === 'function') {
-                        confetti({ particleCount: 110, spread: 100, origin: { y: 0.65 }, colors: ['#E6B85C', '#FFFDF7', '#74A892'] });
-                    }
-                });
+                revealBtn.addEventListener('click', openFullscreenProjection);
             }
-
             // 19. LA BUSTA DI CERA ('waxseal')
             if (gift.type === 'waxseal') {
                 const envWrap = document.createElement('div');
