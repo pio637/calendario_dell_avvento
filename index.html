@@ -806,8 +806,8 @@
         // Orari speciali di sblocco per determinati giorni (es. il 13 alle 12:00, il 20 alle 17:00)
         const UNLOCK_HOURS = {
             13: 12,
-            20: 17
         };
+        const ALWAYS_UNLOCKED_DAYS = [20];
 
         // Messaggi dolci e giocosi quando si prova ad aprire una finestra futura
         const lockedDateMessages = [
@@ -871,6 +871,7 @@
          */
         function getDayStatus(day) {
             if (openedDays.includes(day)) return 'opened';
+            if (ALWAYS_UNLOCKED_DAYS.includes(day)) return 'today';
 
             const now = new Date();
             const month = now.getMonth(); // 0 = Gennaio, 11 = Dicembre
