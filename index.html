@@ -400,6 +400,1660 @@
             border-radius: 999px;
         }
     </style>
+
+    <!-- ===================== LIVELLO SEGRETO: 25 DICEMBRE (ECLISSI) ===================== -->
+    <style>
+        .b25-portal-btn {
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), 0 0 24px rgba(230, 184, 92, 0.14);
+        }
+        .b25-glass-card {
+            background: rgba(7, 13, 29, 0.72);
+            border: 1px solid rgba(230, 184, 92, 0.45);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+        }
+        .b25-monolith-locked {
+            background: radial-gradient(circle at 30% 25%, rgba(255, 248, 235, 0.08), rgba(7, 13, 29, 0.92) 70%);
+            border: 1px solid rgba(230, 184, 92, 0.32);
+            color: rgba(255, 248, 235, 0.85);
+            box-shadow: 0 20px 55px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+        .b25-monolith-ready {
+            background: radial-gradient(circle at 35% 25%, rgba(243, 208, 120, 0.24), rgba(14, 22, 42, 0.92) 72%);
+            border: 1.5px solid rgba(243, 208, 120, 0.82);
+            color: #FFFDF7;
+            box-shadow: 0 0 42px rgba(230, 184, 92, 0.35), 0 20px 55px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 253, 247, 0.25);
+        }
+        #b25-header {
+            padding-top: max(1rem, env(safe-area-inset-top));
+        }
+        #b25-box-btn {
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+        }
+        #b25-charge-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.06s linear;
+        }
+        @keyframes b25Float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-7px); }
+        }
+        .b25-float {
+            animation: b25Float 4.2s ease-in-out infinite;
+        }
+        @keyframes b25ChargeShake {
+            0%, 100% { transform: translate(0, 0) scale(0.97); }
+            25% { transform: translate(-1.5px, 1px) scale(0.97); }
+            50% { transform: translate(1.5px, -1px) scale(0.975); }
+            75% { transform: translate(-1px, -1.5px) scale(0.97); }
+        }
+        .b25-charging-shake {
+            animation: b25ChargeShake 0.14s linear infinite;
+        }
+        @keyframes b25Implode {
+            0% { transform: scale(1); opacity: 1; filter: brightness(1); }
+            45% { transform: scale(1.08); opacity: 1; filter: brightness(1.8); }
+            100% { transform: scale(0.08); opacity: 0; filter: brightness(2.5); }
+        }
+        .b25-implode {
+            animation: b25Implode 0.42s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+        }
+        @keyframes b25ShakeLocked {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+        .shake-locked {
+            animation: b25ShakeLocked 0.35s ease;
+        }
+    </style>
+
+    <div id="bonus-25-page"
+         class="hidden opacity-0 fixed inset-0 z-[900] bg-[#03060f] text-[#FFF8EB] overflow-hidden select-none transition-opacity duration-500">
+        <canvas id="b25-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+
+        <!-- Barra superiore -->
+        <header id="b25-header" class="pointer-events-none absolute top-0 inset-x-0 z-20 flex items-center justify-between px-4 pb-2">
+            <button id="b25-back-btn" type="button" aria-label="Torna al calendario"
+                    class="pointer-events-auto px-3.5 py-2 rounded-full bg-[#070d1d]/75 border border-[#E6B85C]/35 text-xs font-semibold text-[#F5E6C8] backdrop-blur-md active:scale-95 transition">
+                ← Casa
+            </button>
+            <div id="b25-top-pill"
+                 class="px-3 py-1 rounded-full bg-[#070d1d]/70 border border-[#E6B85C]/35 text-[10px] font-bold uppercase tracking-[0.2em] text-[#E6B85C] backdrop-blur-md">
+                25 DIC • EXTRA
+            </div>
+            <button id="b25-audio-btn" type="button" aria-label="Attiva o disattiva audio"
+                    class="pointer-events-auto w-9 h-9 rounded-full bg-[#070d1d]/75 border border-[#E6B85C]/35 text-sm flex items-center justify-center backdrop-blur-md active:scale-95 transition">
+                🔊
+            </button>
+        </header>
+
+        <!-- Fase 1: Attesa o pressione sul 25 -->
+        <section id="b25-box-stage"
+                 class="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center px-6 text-center gap-6">
+            <div class="space-y-1.5 max-w-sm">
+                <p id="b25-eyebrow" class="text-[10px] font-bold uppercase tracking-[0.24em] text-[#E6B85C]">Livello segreto</p>
+                <h2 id="b25-stage-title" class="font-holiday text-4xl sm:text-5xl font-bold text-[#FFFDF7] drop-shadow">Non era finita.</h2>
+                <p id="b25-stage-sub" class="text-xs sm:text-sm text-[#F5E6C8]/80"></p>
+            </div>
+
+            <div class="relative w-60 h-60 sm:w-64 sm:h-64 flex items-center justify-center">
+                <svg class="pointer-events-none absolute inset-0 w-full h-full" viewBox="0 0 248 248" aria-hidden="true">
+                    <circle cx="124" cy="124" r="114" fill="none" stroke="rgba(230,184,92,0.16)" stroke-width="2.5" />
+                    <circle id="b25-charge-ring" cx="124" cy="124" r="114" fill="none" stroke="#F3D078" stroke-width="4" stroke-linecap="round" />
+                </svg>
+
+                <button id="b25-box-btn" type="button"
+                        class="pointer-events-auto relative w-44 h-44 sm:w-48 sm:h-48 rounded-[2.1rem] b25-monolith-locked b25-float flex flex-col items-center justify-center overflow-hidden select-none transition-all duration-300">
+                    <div id="b25-box-core-glow"
+                         class="absolute inset-0 pointer-events-none transition-opacity duration-150"
+                         style="opacity: 0.2; background: radial-gradient(circle, rgba(243,208,120,0.6), transparent 68%);"></div>
+                    <span class="relative z-10 font-holiday text-7xl sm:text-8xl font-bold leading-none text-[#FFFDF7]">25</span>
+                    <span id="b25-box-label" class="relative z-10 mt-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.2em] text-[#E6B85C]">🔒 Mezzanotte</span>
+                </button>
+            </div>
+
+            <!-- Countdown (modalità locked) -->
+            <div id="b25-countdown-wrap" class="space-y-2.5">
+                <div class="flex items-center justify-center gap-2 text-center">
+                    <div class="w-14 py-2 rounded-xl bg-[#070d1d]/75 border border-[#E6B85C]/30 backdrop-blur-md">
+                        <div id="b25-cd-d" class="text-lg font-bold text-[#FFFDF7] tabular-nums">00</div>
+                        <div class="text-[9px] uppercase tracking-wider text-[#E6B85C]/80">Gio</div>
+                    </div>
+                    <div class="w-14 py-2 rounded-xl bg-[#070d1d]/75 border border-[#E6B85C]/30 backdrop-blur-md">
+                        <div id="b25-cd-h" class="text-lg font-bold text-[#FFFDF7] tabular-nums">00</div>
+                        <div class="text-[9px] uppercase tracking-wider text-[#E6B85C]/80">Ore</div>
+                    </div>
+                    <div class="w-14 py-2 rounded-xl bg-[#070d1d]/75 border border-[#E6B85C]/30 backdrop-blur-md">
+                        <div id="b25-cd-m" class="text-lg font-bold text-[#FFFDF7] tabular-nums">00</div>
+                        <div class="text-[9px] uppercase tracking-wider text-[#E6B85C]/80">Min</div>
+                    </div>
+                    <div class="w-14 py-2 rounded-xl bg-[#070d1d]/75 border border-[#E6B85C]/30 backdrop-blur-md">
+                        <div id="b25-cd-s" class="text-lg font-bold text-[#FFFDF7] tabular-nums">00</div>
+                        <div class="text-[9px] uppercase tracking-wider text-[#E6B85C]/80">Sec</div>
+                    </div>
+                </div>
+                <p id="b25-lock-msg" class="text-[11px] text-[#F5E6C8]/65 italic min-h-[16px]"></p>
+            </div>
+
+            <!-- Stato carica (modalità ready) -->
+            <div id="b25-ready-wrap" class="hidden flex-col items-center gap-1">
+                <span id="b25-charge-pct" class="text-sm font-bold text-[#F3D078] tabular-nums">0%</span>
+                <p id="b25-ready-hint" class="text-xs text-[#F5E6C8]/80">Tieni premuto il 25 per accenderlo</p>
+            </div>
+        </section>
+
+        <!-- Suggerimento durante il morph stellare -->
+        <p id="b25-morph-hint"
+           class="hidden pointer-events-none fixed bottom-8 inset-x-0 z-10 text-center text-[11px] uppercase tracking-[0.2em] text-[#F5E6C8]/65">
+            Tocca e scorri sulle stelle ✨
+        </p>
+
+        <!-- Fase finale: Card in vetro -->
+        <section id="b25-finale"
+                 class="hidden absolute inset-0 z-10 overflow-y-auto flex flex-col items-center px-5 py-20">
+            <div class="w-full max-w-md my-auto flex flex-col items-center">
+                <div id="b25-f-card"
+                     class="b25-glass-card w-full rounded-3xl px-6 py-7 text-center opacity-0 translate-y-6 scale-95 transition-all duration-700">
+                    <div id="b25-f-badge"
+                         class="inline-block px-3 py-1 rounded-full bg-[#E6B85C]/15 border border-[#E6B85C]/40 text-[10px] font-bold uppercase tracking-[0.18em] text-[#F3D078] mb-4"></div>
+                    <h2 id="b25-f-title" class="font-holiday text-4xl sm:text-5xl font-bold text-[#FFFDF7] leading-tight"></h2>
+                    <p id="b25-f-sub" class="mt-2 text-sm text-[#E6B85C] italic"></p>
+
+                    <div class="my-5 flex items-center justify-center gap-3">
+                        <div class="flex-1 rounded-2xl bg-white/5 border border-white/10 py-2.5 px-3">
+                            <div id="b25-stat-days" class="text-xl font-bold text-[#FFFDF7] tabular-nums">–</div>
+                            <div class="text-[10px] uppercase tracking-wider text-[#F5E6C8]/70">Giorni da agosto</div>
+                        </div>
+                        <div class="flex-1 rounded-2xl bg-white/5 border border-white/10 py-2.5 px-3">
+                            <div id="b25-stat-doors" class="text-xl font-bold text-[#FFFDF7] tabular-nums">24/24</div>
+                            <div class="text-[10px] uppercase tracking-wider text-[#F5E6C8]/70">Finestre aperte</div>
+                        </div>
+                    </div>
+
+                    <p id="b25-f-msg" class="text-sm leading-relaxed text-[#FFF8EB]/90"></p>
+
+                    <div class="mt-5 pt-4 border-t border-[#E6B85C]/25 space-y-1.5">
+                        <div id="b25-f-ps-label" class="text-[10px] font-bold uppercase tracking-[0.2em] text-[#E6B85C]"></div>
+                        <p id="b25-f-ps-text" class="text-sm font-medium leading-relaxed text-[#FFFDF7]"></p>
+                    </div>
+
+                    <a id="b25-f-btn" href="#" target="_blank" rel="noopener noreferrer"
+                       class="hidden mt-5 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-gradient-to-r from-[#F3D078] to-[#C8963E] text-slate-950 text-xs font-bold uppercase tracking-[0.16em] shadow-lg active:scale-95 transition">
+                    </a>
+                </div>
+
+                <div id="b25-f-actions" class="mt-5 flex flex-col items-center gap-2 opacity-0 transition-opacity duration-700">
+                    <button id="b25-replay-btn" type="button"
+                            class="px-5 py-2.5 rounded-full bg-[#070d1d]/75 border border-[#E6B85C]/40 text-xs font-semibold text-[#F5E6C8] backdrop-blur-md active:scale-95 transition">
+                        ↺ Rivedi lo spettacolo
+                    </button>
+                    <span class="text-[10px] uppercase tracking-[0.18em] text-[#F5E6C8]/50">Tocca il cielo per lanciare altri fuochi</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        (function () {
+            /**
+             * ⚙️ PERSONALIZZAZIONE RAPIDA DEL 25 DICEMBRE
+             * Metti forceUnlock: true SOLO per testarla subito, poi rimetti false.
+             */
+            const BONUS_25_CONFIG = {
+                forceUnlock: true,
+                firstMetDate: '2026-08-28', // Metti il giorno esatto (formato AAAA-MM-GG)
+                morphName: 'MARI❤️',          // La parola finale formata dalle stelle
+                badge: '25 DICEMBRE • LIVELLO SEGRETO',
+                title: 'Buon Natale, Mari.',
+                subtitle: 'Ventiquattro finestre non bastavano.',
+                message: "Da agosto a oggi hai reso tutto molto più bello del previsto. Questo calendario era solo il mio modo per accompagnarti fino al 25 con un sorriso.",
+                finalRevealLabel: "PER CONCLUDERE",
+                finalRevealText: "Il calendario ora finisce davvero ma la parte più bella inizia adesso: chiedimi il tuo regalo vero appena ci vediamo! Buon Natale, Mari❤️",
+                // Facoltativo: se li compili compare un pulsante dorato sotto il messaggio (video, foto, biglietto…)
+                optionalButtonLabel: 'Cliccami',
+                optionalButtonUrl: 'https://vm.tiktok.com/ZN8VgpaLK/'
+            };
+
+            const UNLOCK_KEY = 'winter_advent_bonus25_unlocked';
+            const OPENED_KEY = 'winter_advent_bonus25_opened';
+            const DOORS_KEY = 'winter_advent_opened_v2';
+            const TARGET_DATE = new Date(2026, 11, 25, 0, 0, 0);
+            const HOLD_DURATION = 2.2;
+
+            // Riferimenti DOM
+            const pageEl = document.getElementById('bonus-25-page');
+            const canvas = document.getElementById('b25-canvas');
+            const ctx = canvas.getContext('2d');
+            const backBtn = document.getElementById('b25-back-btn');
+            const audioBtn = document.getElementById('b25-audio-btn');
+            const topPill = document.getElementById('b25-top-pill');
+
+            const boxStage = document.getElementById('b25-box-stage');
+            const eyebrowEl = document.getElementById('b25-eyebrow');
+            const stageTitle = document.getElementById('b25-stage-title');
+            const stageSub = document.getElementById('b25-stage-sub');
+            const boxBtn = document.getElementById('b25-box-btn');
+            const boxLabel = document.getElementById('b25-box-label');
+            const boxCoreGlow = document.getElementById('b25-box-core-glow');
+            const chargeRing = document.getElementById('b25-charge-ring');
+            const countdownWrap = document.getElementById('b25-countdown-wrap');
+            const cdD = document.getElementById('b25-cd-d');
+            const cdH = document.getElementById('b25-cd-h');
+            const cdM = document.getElementById('b25-cd-m');
+            const cdS = document.getElementById('b25-cd-s');
+            const lockMsg = document.getElementById('b25-lock-msg');
+            const readyWrap = document.getElementById('b25-ready-wrap');
+            const chargePctEl = document.getElementById('b25-charge-pct');
+            const readyHint = document.getElementById('b25-ready-hint');
+
+            const morphHint = document.getElementById('b25-morph-hint');
+            const finaleEl = document.getElementById('b25-finale');
+            const fCard = document.getElementById('b25-f-card');
+            const fBadge = document.getElementById('b25-f-badge');
+            const fTitle = document.getElementById('b25-f-title');
+            const fSub = document.getElementById('b25-f-sub');
+            const fMsg = document.getElementById('b25-f-msg');
+            const fPsLabel = document.getElementById('b25-f-ps-label');
+            const fPsText = document.getElementById('b25-f-ps-text');
+            const fBtn = document.getElementById('b25-f-btn');
+            const fActions = document.getElementById('b25-f-actions');
+            const replayBtn = document.getElementById('b25-replay-btn');
+            const statDaysEl = document.getElementById('b25-stat-days');
+            const statDoorsEl = document.getElementById('b25-stat-doors');
+
+            // Popola testi statici
+            fBadge.textContent = BONUS_25_CONFIG.badge;
+            fTitle.textContent = BONUS_25_CONFIG.title;
+            fSub.textContent = BONUS_25_CONFIG.subtitle;
+            fMsg.textContent = BONUS_25_CONFIG.message;
+            fPsLabel.textContent = BONUS_25_CONFIG.finalRevealLabel;
+            fPsText.textContent = BONUS_25_CONFIG.finalRevealText;
+            if (BONUS_25_CONFIG.optionalButtonUrl && BONUS_25_CONFIG.optionalButtonLabel) {
+                fBtn.href = BONUS_25_CONFIG.optionalButtonUrl;
+                fBtn.textContent = BONUS_25_CONFIG.optionalButtonLabel;
+                fBtn.classList.remove('hidden');
+            }
+
+            // Anello SVG carica
+            const RING_CIRC = 2 * Math.PI * 114;
+            chargeRing.style.strokeDasharray = `${RING_CIRC}`;
+            chargeRing.style.strokeDashoffset = `${RING_CIRC}`;
+
+            // Stato generale
+            let isPageOpen = false;
+            let mode = 'locked'; // 'locked' | 'ready' | 'warp' | 'morph' | 'finale'
+            let prevOverflow = '';
+            let rafId = null;
+            let lastTime = 0;
+            let elapsedTime = 0;
+            let countdownTimer = null;
+            let portalTimer = null;
+            let fwInterval = null;
+            let shootTimer = null;
+            let seqTimers = [];
+
+            // Stato pressione sul 25
+            let isHolding = false;
+            let holdProgress = 0;
+            let lastTickPct = 0;
+
+            // Stato pointer & parallax
+            const pointer = { x: -999, y: -999, down: false };
+            let tiltX = 0;
+            let tiltY = 0;
+
+            // Stato canvas & particelle
+            let cw = 0;
+            let ch = 0;
+            let dpr = 1;
+            let morphCount = 520;
+            let stars = [];
+            let chargeSparks = [];
+            let morphParticles = [];
+            let morphState = 'hidden'; // 'hidden' | 'gather' | 'scatter'
+            let rockets = [];
+            let fwParticles = [];
+            let shootingStars = [];
+            let warpSpeed = 0.25;
+            let warpTarget = 0.25;
+            let screenFlash = 0;
+            let auroraAlpha = 0.25;
+            let auroraTarget = 0.25;
+
+            const STAR_COLORS = ['#FFFDF7', '#FDE68A', '#FFF8EB', '#A3D1BE', '#CBD5E1'];
+            const FW_PALETTES = [
+                ['#E6B85C', '#FFFDF7', '#F3D078'],
+                ['#74A892', '#A3D1BE', '#FFFDF7'],
+                ['#EC9A9F', '#D9534F', '#FFE4E6'],
+                ['#F5E6C8', '#E6B85C', '#74A892']
+            ];
+
+            function makeGlowSprite(inner, mid) {
+                const s = document.createElement('canvas');
+                s.width = 32;
+                s.height = 32;
+                const gctx = s.getContext('2d');
+                const grad = gctx.createRadialGradient(16, 16, 1, 16, 16, 16);
+                grad.addColorStop(0, inner);
+                grad.addColorStop(0.28, mid);
+                grad.addColorStop(1, 'rgba(0,0,0,0)');
+                gctx.fillStyle = grad;
+                gctx.fillRect(0, 0, 32, 32);
+                return s;
+            }
+
+            const SPRITES = [
+                makeGlowSprite('rgba(255,253,247,1)', 'rgba(230,184,92,0.58)'),
+                makeGlowSprite('rgba(255,255,255,1)', 'rgba(245,230,200,0.52)'),
+                makeGlowSprite('rgba(232,255,244,1)', 'rgba(116,168,146,0.55)'),
+                makeGlowSprite('rgba(255,236,238,1)', 'rgba(236,154,159,0.5)')
+            ];
+
+            // =================================================================
+            // 🎧 WEB AUDIO SINTETIZZATO (zero file esterni, sicuro su iOS)
+            // =================================================================
+            let soundEnabled = true;
+            let audioCtx = null;
+            let noiseBuffer = null;
+            let chargeOsc = null;
+            let chargeGain = null;
+
+            function ensureAudio() {
+                if (!soundEnabled) return null;
+                try {
+                    if (!audioCtx) {
+                        const AC = window.AudioContext || window.webkitAudioContext;
+                        if (!AC) return null;
+                        audioCtx = new AC();
+                    }
+                    if (audioCtx.state === 'suspended') {
+                        audioCtx.resume().catch(() => {});
+                    }
+                    if (!noiseBuffer) {
+                        const sr = audioCtx.sampleRate;
+                        const len = Math.floor(sr * 1.4);
+                        noiseBuffer = audioCtx.createBuffer(1, len, sr);
+                        const data = noiseBuffer.getChannelData(0);
+                        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+                    }
+                    return audioCtx;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function startChargeTone() {
+                const ac = ensureAudio();
+                if (!ac) return;
+                stopChargeTone();
+                try {
+                    const osc = ac.createOscillator();
+                    const gain = ac.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(98, ac.currentTime);
+                    gain.gain.setValueAtTime(0.0001, ac.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.045, ac.currentTime + 0.25);
+                    osc.connect(gain);
+                    gain.connect(ac.destination);
+                    osc.start();
+                    chargeOsc = osc;
+                    chargeGain = gain;
+                } catch (_) {}
+            }
+
+            function updateChargeTone(p) {
+                if (!audioCtx || !chargeOsc || !chargeGain) return;
+                try {
+                    chargeOsc.frequency.setTargetAtTime(98 + p * 360, audioCtx.currentTime, 0.04);
+                    chargeGain.gain.setTargetAtTime(0.025 + p * 0.055, audioCtx.currentTime, 0.05);
+                } catch (_) {}
+            }
+
+            function stopChargeTone() {
+                if (chargeOsc && chargeGain && audioCtx) {
+                    try {
+                        const now = audioCtx.currentTime;
+                        chargeGain.gain.cancelScheduledValues(now);
+                        chargeGain.gain.setValueAtTime(Math.max(0.0001, chargeGain.gain.value), now);
+                        chargeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+                        chargeOsc.stop(now + 0.18);
+                    } catch (_) {}
+                }
+                chargeOsc = null;
+                chargeGain = null;
+            }
+
+            function playWarpWhoosh() {
+                const ac = ensureAudio();
+                if (!ac || !noiseBuffer) return;
+                try {
+                    const now = ac.currentTime;
+                    const src = ac.createBufferSource();
+                    src.buffer = noiseBuffer;
+                    const filter = ac.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.setValueAtTime(160, now);
+                    filter.frequency.exponentialRampToValueAtTime(1600, now + 0.65);
+                    filter.frequency.exponentialRampToValueAtTime(180, now + 1.35);
+                    filter.Q.value = 1.6;
+                    const gain = ac.createGain();
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(0.11, now + 0.4);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.38);
+                    src.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ac.destination);
+                    src.start(now);
+                    src.stop(now + 1.4);
+
+                    const sub = ac.createOscillator();
+                    const sgain = ac.createGain();
+                    sub.type = 'sine';
+                    sub.frequency.setValueAtTime(135, now);
+                    sub.frequency.exponentialRampToValueAtTime(36, now + 1.2);
+                    sgain.gain.setValueAtTime(0.0001, now);
+                    sgain.gain.exponentialRampToValueAtTime(0.14, now + 0.08);
+                    sgain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+                    sub.connect(sgain);
+                    sgain.connect(ac.destination);
+                    sub.start(now);
+                    sub.stop(now + 1.38);
+                } catch (_) {}
+            }
+
+            function playChimeChord(freqs) {
+                const ac = ensureAudio();
+                if (!ac) return;
+                try {
+                    const now = ac.currentTime;
+                    freqs.forEach((f, idx) => {
+                        const osc = ac.createOscillator();
+                        const gain = ac.createGain();
+                        osc.type = 'sine';
+                        const start = now + idx * 0.055;
+                        osc.frequency.setValueAtTime(f, start);
+                        gain.gain.setValueAtTime(0.0001, start);
+                        gain.gain.exponentialRampToValueAtTime(0.04, start + 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.75);
+                        osc.connect(gain);
+                        gain.connect(ac.destination);
+                        osc.start(start);
+                        osc.stop(start + 1.8);
+                    });
+                } catch (_) {}
+            }
+
+            function playFireworkPop(soft = false) {
+                const ac = ensureAudio();
+                if (!ac || !noiseBuffer) return;
+                try {
+                    const now = ac.currentTime;
+                    const src = ac.createBufferSource();
+                    src.buffer = noiseBuffer;
+                    const filter = ac.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.setValueAtTime(soft ? 650 : 980, now);
+                    filter.frequency.exponentialRampToValueAtTime(140, now + 0.42);
+                    const gain = ac.createGain();
+                    const peak = soft ? 0.045 : 0.085;
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(peak, now + 0.015);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.48);
+                    src.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(ac.destination);
+                    src.start(now);
+                    src.stop(now + 0.5);
+                } catch (_) {}
+            }
+
+            audioBtn.addEventListener('click', () => {
+                soundEnabled = !soundEnabled;
+                audioBtn.textContent = soundEnabled ? '🔊' : '🔇';
+                if (!soundEnabled) stopChargeTone();
+                else ensureAudio();
+            });
+
+            // =================================================================
+            // HELPER
+            // =================================================================
+            const pad = (n) => String(Math.max(0, n)).padStart(2, '0');
+            const isTimeReached = () => BONUS_25_CONFIG.forceUnlock || new Date() >= TARGET_DATE;
+
+            function getDiffParts() {
+                const diff = Math.max(0, TARGET_DATE - new Date());
+                return {
+                    diff,
+                    d: Math.floor(diff / 86400000),
+                    h: Math.floor((diff / 3600000) % 24),
+                    m: Math.floor((diff / 60000) % 60),
+                    s: Math.floor((diff / 1000) % 60)
+                };
+            }
+
+            function safeStorageGet(k) {
+                try { return localStorage.getItem(k); } catch (_) { return null; }
+            }
+
+            function safeStorageSet(k, v) {
+                try { localStorage.setItem(k, v); } catch (_) {}
+            }
+
+            function updateWrappedStats() {
+                try {
+                    const start = new Date(`${BONUS_25_CONFIG.firstMetDate}T00:00:00`);
+                    const days = Math.max(1, Math.floor((new Date() - start) / 86400000));
+                    statDaysEl.textContent = Number.isFinite(days) ? `${days}` : '–';
+                } catch (_) {
+                    statDaysEl.textContent = '–';
+                }
+                try {
+                    const opened = JSON.parse(safeStorageGet(DOORS_KEY) || '[]');
+                    if (Array.isArray(opened) && opened.length > 0) {
+                        statDoorsEl.textContent = `${opened.length}/24`;
+                    }
+                } catch (_) {}
+            }
+
+            function isPortalUnlocked() {
+                if (BONUS_25_CONFIG.forceUnlock) return true;
+                if (safeStorageGet(UNLOCK_KEY) === 'true') return true;
+                try {
+                    const opened = JSON.parse(safeStorageGet(DOORS_KEY) || '[]');
+                    if (Array.isArray(opened) && opened.includes(24)) return true;
+                } catch (_) {}
+                return false;
+            }
+
+            function clearSeqTimers() {
+                seqTimers.forEach(clearTimeout);
+                seqTimers = [];
+            }
+
+            function addSeqTimer(fn, ms) {
+                const id = setTimeout(fn, ms);
+                seqTimers.push(id);
+                return id;
+            }
+
+            function resizeCanvas() {
+                cw = window.innerWidth;
+                ch = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = Math.floor(cw * dpr);
+                canvas.height = Math.floor(ch * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                morphCount = cw < 640 ? 480 : 660;
+            }
+
+            function resetStar(s, farOnly) {
+                s.x = (Math.random() - 0.5) * cw * 2.4;
+                s.y = (Math.random() - 0.5) * ch * 2.4;
+                s.z = farOnly ? (850 + Math.random() * 200) : (Math.random() * 1020 + 20);
+                s.prevZ = s.z;
+                s.color = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
+            }
+
+            function initStars() {
+                const count = Math.min(250, Math.max(140, Math.floor((cw * ch) / 4800)));
+                stars = Array.from({ length: count }, () => {
+                    const s = { x: 0, y: 0, z: 100, prevZ: 100, color: '#FFFDF7' };
+                    resetStar(s, false);
+                    return s;
+                });
+            }
+
+            // =================================================================
+            // ✨ PARTICELLE CHE COMPONGONO LE SCRITTE ("25" -> "BUON NATALE" -> morphName)
+            // =================================================================
+            function ensureMorphPool() {
+                if (morphParticles.length >= morphCount) {
+                    morphParticles.length = morphCount;
+                    return;
+                }
+                while (morphParticles.length < morphCount) {
+                    morphParticles.push({
+                        x: cw / 2 + (Math.random() - 0.5) * cw * 0.9,
+                        y: ch / 2 + (Math.random() - 0.5) * ch * 0.9,
+                        vx: (Math.random() - 0.5) * 2,
+                        vy: (Math.random() - 0.5) * 2,
+                        tx: cw / 2,
+                        ty: ch / 2,
+                        size: 5.5 + Math.random() * 6.5,
+                        sprite: Math.random() < 0.52 ? 0 : (Math.random() < 0.72 ? 1 : 2),
+                        phase: Math.random() * Math.PI * 2,
+                        alpha: 0
+                    });
+                }
+            }
+
+            function sampleTextPoints(lines, baseFactor) {
+                const ow = Math.min(cw, 920);
+                const oh = Math.min(ch, 560);
+                const off = document.createElement('canvas');
+                off.width = Math.max(220, Math.floor(ow));
+                off.height = Math.max(220, Math.floor(oh));
+                const octx = off.getContext('2d');
+
+                const longest = lines.reduce((a, b) => (a.length >= b.length ? a : b), '');
+                let fontSize = Math.floor(Math.min(off.width * baseFactor, off.height * (lines.length > 1 ? 0.30 : 0.44)));
+                octx.textAlign = 'center';
+                octx.textBaseline = 'middle';
+
+                while (fontSize > 28) {
+                    octx.font = `700 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+                    if (octx.measureText(longest).width <= off.width * 0.84) break;
+                    fontSize -= 4;
+                }
+
+                const lineHeight = fontSize * 1.02;
+                const startY = off.height / 2 - ((lines.length - 1) * lineHeight) / 2;
+                octx.fillStyle = '#FFFFFF';
+                octx.strokeStyle = '#FFFFFF';
+                octx.lineWidth = Math.max(1.5, fontSize * 0.032);
+                lines.forEach((line, i) => {
+                    const y = startY + i * lineHeight;
+                    octx.strokeText(line, off.width / 2, y);
+                    octx.fillText(line, off.width / 2, y);
+                });
+
+                const data = octx.getImageData(0, 0, off.width, off.height).data;
+                const pts = [];
+                const step = off.width < 460 ? 3 : 4;
+                const offsetY = ch * 0.04;
+
+                for (let y = 0; y < off.height; y += step) {
+                    for (let x = 0; x < off.width; x += step) {
+                        if (data[(y * off.width + x) * 4 + 3] > 140) {
+                            pts.push({
+                                x: x - off.width / 2 + cw / 2,
+                                y: y - off.height / 2 + ch / 2 - offsetY
+                            });
+                        }
+                    }
+                }
+                if (!pts.length) return [];
+                for (let i = pts.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [pts[i], pts[j]] = [pts[j], pts[i]];
+                }
+                return Array.from({ length: morphCount }, (_, i) => pts[i % pts.length]);
+            }
+
+            function morphToText(lines, baseFactor, spreadImpulse = 0) {
+                ensureMorphPool();
+                const targets = sampleTextPoints(lines, baseFactor);
+                if (!targets.length) return;
+                morphState = 'gather';
+
+                for (let i = 0; i < morphParticles.length; i++) {
+                    const p = morphParticles[i];
+                    p.tx = targets[i].x;
+                    p.ty = targets[i].y;
+                    if (spreadImpulse > 0) {
+                        const ang = Math.random() * Math.PI * 2;
+                        const mag = (0.3 + Math.random() * 0.7) * spreadImpulse;
+                        p.vx += Math.cos(ang) * mag;
+                        p.vy += Math.sin(ang) * mag;
+                    }
+                }
+            }
+
+            function scatterMorphToFireworks() {
+                morphState = 'scatter';
+                const cx = cw / 2;
+                const cy = ch / 2 - ch * 0.04;
+                for (let i = 0; i < morphParticles.length; i++) {
+                    const p = morphParticles[i];
+                    const ang = Math.atan2(p.y - cy, p.x - cx) + (Math.random() - 0.5) * 0.55;
+                    const spd = 4.2 + Math.random() * 9.5;
+                    p.vx = Math.cos(ang) * spd;
+                    p.vy = Math.sin(ang) * spd - 1.4;
+                }
+            }
+
+            // =================================================================
+            // 🎆 FUOCHI D'ARTIFICIO (Crisantemo, Doppio Anello, Salice, Cuore)
+            // =================================================================
+            function launchFirework(targetX, targetY, forcedStyle) {
+                if (!isPageOpen) return;
+                const tx = targetX !== undefined ? targetX : (cw * (0.14 + Math.random() * 0.72));
+                const ty = targetY !== undefined ? targetY : (ch * (0.14 + Math.random() * 0.36));
+                const startX = cw * (0.2 + Math.random() * 0.6);
+                const startY = ch + 14;
+                const flightFrames = 30 + Math.random() * 10;
+                const gravity = 0.095;
+                const palette = FW_PALETTES[Math.floor(Math.random() * FW_PALETTES.length)];
+                rockets.push({
+                    x: startX,
+                    y: startY,
+                    vx: (tx - startX) / flightFrames,
+                    vy: (ty - startY - 0.5 * gravity * flightFrames * flightFrames) / flightFrames,
+                    gravity,
+                    age: 0,
+                    maxAge: flightFrames,
+                    palette,
+                    style: forcedStyle !== undefined ? forcedStyle : Math.floor(Math.random() * 4)
+                });
+            }
+
+            function explodeFirework(x, y, palette, style) {
+                if (fwParticles.length > 520) return;
+                playFireworkPop(style === 2);
+
+                const spriteIdx = (c) => (c === '#74A892' || c === '#A3D1BE')
+                    ? 2
+                    : (c === '#EC9A9F' || c === '#D9534F' ? 3 : (c === '#FFFDF7' ? 1 : 0));
+
+                if (style === 1) {
+                    for (let i = 0; i < 34; i++) {
+                        const a = (Math.PI * 2 * i) / 34;
+                        fwParticles.push({ x, y, vx: Math.cos(a) * 4.4, vy: Math.sin(a) * 4.4, alpha: 1, decay: 0.013, size: 7, sprite: 0, grav: 0.036, drag: 0.98 });
+                    }
+                    for (let i = 0; i < 20; i++) {
+                        const a = (Math.PI * 2 * i) / 20;
+                        fwParticles.push({ x, y, vx: Math.cos(a) * 2.2, vy: Math.sin(a) * 2.2, alpha: 1, decay: 0.016, size: 6.5, sprite: 2, grav: 0.032, drag: 0.98 });
+                    }
+                } else if (style === 2) {
+                    for (let i = 0; i < 42; i++) {
+                        const a = (Math.PI * 2 * i) / 42 + (Math.random() - 0.5) * 0.14;
+                        const sp = 1.4 + Math.random() * 3.1;
+                        fwParticles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, alpha: 1, decay: 0.0085 + Math.random() * 0.004, size: 6.5, sprite: 0, grav: 0.058, drag: 0.968 });
+                    }
+                } else if (style === 3) {
+                    const n = 44;
+                    for (let i = 0; i < n; i++) {
+                        const t = (Math.PI * 2 * i) / n;
+                        const hx = 16 * Math.pow(Math.sin(t), 3) / 16;
+                        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 16;
+                        fwParticles.push({
+                            x, y,
+                            vx: hx * 3.8 + (Math.random() - 0.5) * 0.25,
+                            vy: hy * 3.8 + (Math.random() - 0.5) * 0.25,
+                            alpha: 1, decay: 0.011 + Math.random() * 0.004, size: 7.2,
+                            sprite: i % 3 === 0 ? 0 : 3, grav: 0.025, drag: 0.978
+                        });
+                    }
+                } else {
+                    for (let i = 0; i < 48; i++) {
+                        const a = (Math.PI * 2 * i) / 48 + (Math.random() - 0.5) * 0.18;
+                        const sp = 1.5 + Math.random() * 4.2;
+                        const col = palette[i % palette.length];
+                        fwParticles.push({
+                            x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                            alpha: 1, decay: 0.011 + Math.random() * 0.011, size: 5.5 + Math.random() * 3.5,
+                            sprite: spriteIdx(col), grav: 0.044, drag: 0.98
+                        });
+                    }
+                }
+            }
+
+            function spawnShootingStar() {
+                if (!isPageOpen || shootingStars.length > 1) return;
+                shootingStars.push({
+                    x: Math.random() * cw * 0.75,
+                    y: Math.random() * ch * 0.28,
+                    vx: 10 + Math.random() * 6,
+                    vy: 3.8 + Math.random() * 2.5,
+                    life: 1
+                });
+            }
+
+            function spawnChargeSpark() {
+                const cx = cw / 2;
+                const cy = ch / 2;
+                const ang = Math.random() * Math.PI * 2;
+                const dist = Math.min(cw, ch) * (0.34 + Math.random() * 0.26);
+                chargeSparks.push({
+                    x: cx + Math.cos(ang) * dist,
+                    y: cy + Math.sin(ang) * dist,
+                    targetX: cx,
+                    targetY: cy,
+                    speed: 0.04 + Math.random() * 0.05 + holdProgress * 0.09,
+                    size: 6 + Math.random() * 8,
+                    sprite: Math.random() < 0.7 ? 0 : 2
+                });
+            }
+
+            // =================================================================
+            // 🌑 ECLISSI DORATA + GALASSIA A SPIRALE 3D
+            // =================================================================
+            function drawEclipseGalaxy() {
+                const warpFade = Math.max(0, 1 - (warpSpeed - 1.5) / 12);
+                const alpha = Math.min(1, auroraAlpha) * warpFade;
+                if (alpha < 0.02) return;
+
+                const hash = (n) => {
+                    const s = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+                    return s - Math.floor(s);
+                };
+
+                const isOpening = mode === 'locked' || mode === 'ready';
+                const cx = cw / 2 + tiltX * 14;
+                const cy = ch / 2 + tiltY * 10;
+                const minSide = Math.min(cw, ch);
+                const tiltAngle = -0.25 + tiltX * 0.03;
+                const squash = 0.27;
+                const baseRx = isOpening
+                    ? Math.min(cw * 0.50, 360)
+                    : Math.min(cw * 0.64, 580);
+                const energy = isOpening ? holdProgress : 0;
+                const ringScale = 1 - energy * 0.14;
+                const spinRate = 0.22 + energy * 1.45;
+                const spin = elapsedTime * spinRate;
+                const coreR = isOpening
+                    ? Math.min(minSide * 0.23, 108) * (1 - energy * 0.08)
+                    : Math.min(minSide * 0.26, 165);
+                const sceneStrength = isOpening ? (0.85 + energy * 0.35) : (mode === 'morph' ? 0.68 : 0.54);
+
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+
+                // 1. Alone caldo profondo
+                const ambient = ctx.createRadialGradient(cx, cy, coreR * 0.25, cx, cy, baseRx * 1.32);
+                ambient.addColorStop(0, `rgba(255,232,175,${(alpha * sceneStrength * (0.24 + energy * 0.24)).toFixed(3)})`);
+                ambient.addColorStop(0.32, `rgba(196,138,54,${(alpha * sceneStrength * 0.15).toFixed(3)})`);
+                ambient.addColorStop(0.62, `rgba(60,36,44,${(alpha * sceneStrength * 0.09).toFixed(3)})`);
+                ambient.addColorStop(1, 'rgba(3,6,15,0)');
+                ctx.fillStyle = ambient;
+                ctx.fillRect(0, 0, cw, ch);
+
+                const drawOrbitArc = (startA, endA, radius, width, colAlpha) => {
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(tiltAngle);
+                    ctx.scale(1, squash);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, radius, startA, endA);
+                    ctx.strokeStyle = `rgba(243,208,120,${colAlpha.toFixed(3)})`;
+                    ctx.lineWidth = width;
+                    ctx.stroke();
+                    ctx.restore();
+                };
+
+                const drawDustHalf = (frontHalf) => {
+                    const count = 210;
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(tiltAngle);
+                    ctx.globalCompositeOperation = 'lighter';
+
+                    for (let i = 0; i < count; i++) {
+                        const arm = (i % 3) * ((Math.PI * 2) / 3);
+                        const distNorm = 0.56 + Math.pow(hash(i + 17), 0.72) * 0.72;
+                        const radius = baseRx * ringScale * distNorm;
+                        const spiralTwist = distNorm * 2.55;
+                        const jitter = (hash(i + 193) - 0.5) * 0.9;
+                        const theta = arm + spiralTwist + jitter + spin * (1.28 - distNorm * 0.5);
+
+                        const sinT = Math.sin(theta);
+                        if (frontHalf ? sinT < 0 : sinT >= 0) continue;
+
+                        const px = Math.cos(theta) * radius;
+                        const py = sinT * radius * squash + (hash(i + 307) - 0.5) * 14 * distNorm;
+                        const twinkle = 0.62 + 0.38 * Math.sin(elapsedTime * 3.1 + i * 0.7);
+                        const depth = frontHalf ? (0.68 + 0.32 * sinT) : (0.34 + 0.2 * (1 + sinT));
+                        const size = (2.6 + hash(i + 83) * 5.8) * (frontHalf ? 1.15 : 0.85) * twinkle;
+                        const spriteIdx = i % 9 === 0 ? 3 : (i % 3 === 0 ? 1 : 0);
+
+                        ctx.globalAlpha = Math.min(1, alpha * sceneStrength * depth * twinkle * (0.65 + energy * 0.35));
+                        ctx.drawImage(SPRITES[spriteIdx], px - size, py - size, size * 2, size * 2);
+                    }
+                    ctx.restore();
+                };
+
+                // 2. Metà posteriore degli anelli + polvere stellare
+                drawOrbitArc(Math.PI, Math.PI * 2, baseRx * ringScale * 0.78, 3.2, alpha * sceneStrength * 0.22);
+                drawOrbitArc(Math.PI, Math.PI * 2, baseRx * ringScale * 0.98, 1.8, alpha * sceneStrength * 0.14);
+                drawDustHalf(false);
+
+                // 3. Nucleo dell'eclissi + corona dorata
+                ctx.save();
+                const coronaGlow = isOpening ? (0.58 + energy * 0.42) : 0.28;
+                const rim = ctx.createRadialGradient(cx, cy, coreR * 0.78, cx, cy, coreR * 1.48);
+                rim.addColorStop(0, `rgba(255,250,230,${(alpha * coronaGlow * 0.55).toFixed(3)})`);
+                rim.addColorStop(0.28, `rgba(230,184,92,${(alpha * coronaGlow * 0.42).toFixed(3)})`);
+                rim.addColorStop(0.62, `rgba(184,120,42,${(alpha * coronaGlow * 0.12).toFixed(3)})`);
+                rim.addColorStop(1, 'rgba(3,6,15,0)');
+                ctx.fillStyle = rim;
+                ctx.beginPath();
+                ctx.arc(cx, cy, coreR * 1.48, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (isOpening) {
+                    ctx.globalCompositeOperation = 'source-over';
+                    const coreFill = ctx.createRadialGradient(cx, cy, coreR * 0.2, cx, cy, coreR);
+                    coreFill.addColorStop(0, 'rgba(2,4,10,0.96)');
+                    coreFill.addColorStop(0.86, 'rgba(4,7,16,0.92)');
+                    coreFill.addColorStop(1, 'rgba(4,7,16,0)');
+                    ctx.fillStyle = coreFill;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, coreR, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.globalCompositeOperation = 'lighter';
+                    const arcOffset = Math.sin(elapsedTime * 0.45) * 0.25;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, coreR * 0.94, Math.PI * (0.95 + arcOffset), Math.PI * (1.88 + arcOffset));
+                    ctx.strokeStyle = `rgba(255,244,210,${(alpha * (0.45 + energy * 0.48)).toFixed(3)})`;
+                    ctx.lineWidth = 1.6 + energy * 1.8;
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                // 4. Metà anteriore degli anelli + polvere stellare
+                drawOrbitArc(0, Math.PI, baseRx * ringScale * 0.78, 3.8, alpha * sceneStrength * (0.34 + energy * 0.22));
+                drawOrbitArc(0, Math.PI, baseRx * ringScale * 0.98, 2.0, alpha * sceneStrength * 0.20);
+                drawDustHalf(true);
+
+                // 5. Lens flare anamorfico orizzontale
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                const flareW = Math.min(cw * (0.58 + energy * 0.28), 640);
+                const flareAlpha = alpha * sceneStrength * (0.16 + energy * 0.34);
+                const flareGrad = ctx.createLinearGradient(cx - flareW, cy, cx + flareW, cy);
+                flareGrad.addColorStop(0, 'rgba(230,184,92,0)');
+                flareGrad.addColorStop(0.38, `rgba(230,184,92,${(flareAlpha * 0.45).toFixed(3)})`);
+                flareGrad.addColorStop(0.5, `rgba(255,253,245,${flareAlpha.toFixed(3)})`);
+                flareGrad.addColorStop(0.62, `rgba(230,184,92,${(flareAlpha * 0.45).toFixed(3)})`);
+                flareGrad.addColorStop(1, 'rgba(230,184,92,0)');
+                ctx.fillStyle = flareGrad;
+                ctx.fillRect(cx - flareW, cy - (1.2 + energy * 1.2), flareW * 2, 2.4 + energy * 2.4);
+
+                const hazeH = 26 + energy * 22;
+                const hazeGrad = ctx.createLinearGradient(cx - flareW * 0.75, cy, cx + flareW * 0.75, cy);
+                hazeGrad.addColorStop(0, 'rgba(230,184,92,0)');
+                hazeGrad.addColorStop(0.5, `rgba(243,208,120,${(flareAlpha * 0.28).toFixed(3)})`);
+                hazeGrad.addColorStop(1, 'rgba(230,184,92,0)');
+                ctx.fillStyle = hazeGrad;
+                ctx.fillRect(cx - flareW * 0.75, cy - hazeH / 2, flareW * 1.5, hazeH);
+                ctx.restore();
+
+                // 6. Bokeh caldi sfocati sullo sfondo
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < 12; i++) {
+                    const bx = hash(i + 401) * cw + Math.sin(elapsedTime * 0.3 + i) * 26;
+                    const speed = 10 + hash(i + 509) * 14;
+                    const by = ch - ((elapsedTime * speed + hash(i + 613) * (ch + 180)) % (ch + 180)) + 90;
+                    const bSize = 26 + hash(i + 719) * 52;
+                    const bPulse = 0.55 + 0.45 * Math.sin(elapsedTime * 0.9 + i * 1.7);
+                    const bSprite = i % 4 === 0 ? 3 : (i % 2 === 0 ? 0 : 1);
+
+                    ctx.globalAlpha = alpha * sceneStrength * 0.085 * bPulse;
+                    ctx.drawImage(SPRITES[bSprite], bx - bSize, by - bSize, bSize * 2, bSize * 2);
+                }
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // =================================================================
+            // 🎞️ LOOP DI RENDER PRINCIPALE (60fps)
+            // =================================================================
+            function drawFrame(now) {
+                if (!isPageOpen) return;
+                const dt = lastTime ? Math.min(0.05, (now - lastTime) / 1000) : 0.016;
+                lastTime = now;
+                elapsedTime += dt;
+
+                // Aggiornamento carica "tieni premuto"
+                if (mode === 'ready') {
+                    if (isHolding) {
+                        holdProgress = Math.min(1, holdProgress + dt / HOLD_DURATION);
+                        updateChargeTone(holdProgress);
+                        spawnChargeSpark();
+                        if (holdProgress > 0.45) spawnChargeSpark();
+
+                        const pct = Math.round(holdProgress * 100);
+                        chargePctEl.textContent = `${pct}%`;
+                        chargeRing.style.strokeDashoffset = `${RING_CIRC * (1 - holdProgress)}`;
+                        boxCoreGlow.style.opacity = `${0.2 + holdProgress * 0.8}`;
+
+                        if (holdProgress < 0.4) readyHint.textContent = 'Caricamento sequenza...';
+                        else if (holdProgress < 0.82) readyHint.textContent = 'Motori accesi...';
+                        else readyHint.textContent = 'Decollo...';
+
+                        if (pct >= lastTickPct + 18 && pct < 100) {
+                            lastTickPct = pct;
+                            if (navigator.vibrate) navigator.vibrate(14);
+                        }
+
+                        if (holdProgress >= 1) {
+                            triggerSpectacle();
+                        }
+                    } else if (holdProgress > 0) {
+                        holdProgress = Math.max(0, holdProgress - dt * 1.4);
+                        chargePctEl.textContent = `${Math.round(holdProgress * 100)}%`;
+                        chargeRing.style.strokeDashoffset = `${RING_CIRC * (1 - holdProgress)}`;
+                        boxCoreGlow.style.opacity = `${0.2 + holdProgress * 0.8}`;
+                        if (holdProgress === 0) {
+                            lastTickPct = 0;
+                            readyHint.textContent = 'Tieni premuto il 25 per accenderlo';
+                        }
+                    }
+                }
+
+                // Interpolazione parametri scena
+                warpSpeed += (warpTarget - warpSpeed) * 0.075;
+                auroraAlpha += (auroraTarget - auroraAlpha) * 0.04;
+                screenFlash = Math.max(0, screenFlash * 0.92);
+
+                // Scia cinematografica morbida
+                if (warpSpeed > 3) {
+                    ctx.fillStyle = 'rgba(3, 6, 15, 0.25)';
+                } else if (fwParticles.length > 0 || rockets.length > 0 || morphState !== 'hidden') {
+                    ctx.fillStyle = 'rgba(3, 6, 15, 0.28)';
+                } else {
+                    ctx.fillStyle = 'rgba(3, 6, 15, 0.55)';
+                }
+                ctx.fillRect(0, 0, cw, ch);
+
+                // 1. Eclissi Dorata + Galassia 3D
+                drawEclipseGalaxy();
+
+                // 2. Campo stellare 3D / Iperspazio
+                const cx = cw / 2 + tiltX * 18;
+                const cy = ch / 2 + tiltY * 14;
+                const focal = Math.min(cw, ch) * 0.72;
+
+                for (let i = 0; i < stars.length; i++) {
+                    const s = stars[i];
+                    s.prevZ = s.z;
+                    s.z -= warpSpeed;
+                    if (s.z <= 2) {
+                        resetStar(s, true);
+                        continue;
+                    }
+                    const sx = cx + (s.x / s.z) * focal;
+                    const sy = cy + (s.y / s.z) * focal;
+                    if (sx < -50 || sx > cw + 50 || sy < -50 || sy > ch + 50) {
+                        resetStar(s, true);
+                        continue;
+                    }
+                    const depth = 1 - s.z / 1060;
+                    if (warpSpeed > 2.2) {
+                        const px = cx + (s.x / s.prevZ) * focal;
+                        const py = cy + (s.y / s.prevZ) * focal;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(sx, sy);
+                        ctx.strokeStyle = s.color;
+                        ctx.globalAlpha = Math.min(1, depth * 1.15);
+                        ctx.lineWidth = Math.max(0.8, depth * 2.8);
+                        ctx.stroke();
+                    } else {
+                        const twinkle = 0.65 + 0.35 * Math.sin(elapsedTime * 2.2 + i);
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, Math.max(0.6, depth * 2.0), 0, Math.PI * 2);
+                        ctx.fillStyle = s.color;
+                        ctx.globalAlpha = (0.2 + depth * 0.75) * twinkle;
+                        ctx.fill();
+                    }
+                }
+                ctx.globalAlpha = 1;
+
+                // 3. Stelle cadenti diagonali
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const st = shootingStars[i];
+                    st.x += st.vx;
+                    st.y += st.vy;
+                    st.life -= 0.022;
+                    if (st.life <= 0) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+                    const grad = ctx.createLinearGradient(st.x, st.y, st.x - st.vx * 8, st.y - st.vy * 8);
+                    grad.addColorStop(0, `rgba(255,253,247,${st.life})`);
+                    grad.addColorStop(1, 'rgba(230,184,92,0)');
+                    ctx.beginPath();
+                    ctx.moveTo(st.x, st.y);
+                    ctx.lineTo(st.x - st.vx * 8, st.y - st.vy * 8);
+                    ctx.strokeStyle = grad;
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                }
+
+                // 4. Scintille di carica che convergono nel 25
+                if (chargeSparks.length > 0) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    for (let i = chargeSparks.length - 1; i >= 0; i--) {
+                        const cs = chargeSparks[i];
+                        cs.x += (cs.targetX - cs.x) * cs.speed;
+                        cs.y += (cs.targetY - cs.y) * cs.speed;
+                        if (Math.hypot(cs.targetX - cs.x, cs.targetY - cs.y) < 28) {
+                            chargeSparks.splice(i, 1);
+                            continue;
+                        }
+                        ctx.drawImage(SPRITES[cs.sprite], cs.x - cs.size, cs.y - cs.size, cs.size * 2, cs.size * 2);
+                    }
+                    ctx.restore();
+                }
+
+                // 5. Particelle delle scritte ("25" -> "BUON NATALE" -> morphName)
+                if (morphState !== 'hidden' && morphParticles.length > 0) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+                    let alive = 0;
+
+                    for (let i = 0; i < morphParticles.length; i++) {
+                        const p = morphParticles[i];
+                        if (morphState === 'gather') {
+                            p.vx += (p.tx - p.x) * 0.088;
+                            p.vy += (p.ty - p.y) * 0.088;
+                            p.vx *= 0.78;
+                            p.vy *= 0.78;
+                            p.alpha = Math.min(1, p.alpha + 0.06);
+
+                            if (pointer.x > 0) {
+                                const dx = p.x - pointer.x;
+                                const dy = p.y - pointer.y;
+                                const d2 = dx * dx + dy * dy;
+                                if (d2 < 6400 && d2 > 1) {
+                                    const dist = Math.sqrt(d2);
+                                    const f = (1 - dist / 80) * 5.2;
+                                    p.vx += (dx / dist) * f;
+                                    p.vy += (dy / dist) * f;
+                                }
+                            }
+                            alive++;
+                        } else {
+                            p.vy += 0.05;
+                            p.vx *= 0.985;
+                            p.alpha = Math.max(0, p.alpha - 0.015);
+                            if (p.alpha > 0.02) alive++;
+                        }
+
+                        p.x += p.vx;
+                        p.y += p.vy;
+
+                        if (p.alpha <= 0.02) continue;
+                        const twinkle = 0.78 + 0.22 * Math.sin(elapsedTime * 5 + p.phase);
+                        const sz = p.size * twinkle;
+                        ctx.globalAlpha = p.alpha * twinkle;
+                        ctx.drawImage(SPRITES[p.sprite], p.x - sz, p.y - sz, sz * 2, sz * 2);
+                    }
+
+                    ctx.restore();
+                    ctx.globalAlpha = 1;
+                    if (morphState === 'scatter' && alive === 0) {
+                        morphState = 'hidden';
+                    }
+                }
+
+                // 6. Razzi e particelle dei fuochi d'artificio
+                if (rockets.length > 0 || fwParticles.length > 0) {
+                    ctx.save();
+                    ctx.globalCompositeOperation = 'lighter';
+
+                    for (let i = rockets.length - 1; i >= 0; i--) {
+                        const r = rockets[i];
+                        r.x += r.vx;
+                        r.y += r.vy;
+                        r.vy += r.gravity;
+                        r.age++;
+
+                        ctx.drawImage(SPRITES[0], r.x - 8, r.y - 8, 16, 16);
+
+                        if (r.age >= r.maxAge || r.vy >= 0.35) {
+                            explodeFirework(r.x, r.y, r.palette, r.style);
+                            rockets.splice(i, 1);
+                        }
+                    }
+
+                    for (let i = fwParticles.length - 1; i >= 0; i--) {
+                        const fp = fwParticles[i];
+                        fp.x += fp.vx;
+                        fp.y += fp.vy;
+                        fp.vy += fp.grav;
+                        fp.vx *= fp.drag;
+                        fp.vy *= fp.drag;
+                        fp.alpha -= fp.decay;
+                        if (fp.alpha <= 0) {
+                            fwParticles.splice(i, 1);
+                            continue;
+                        }
+                        ctx.globalAlpha = fp.alpha * (0.8 + 0.2 * Math.random());
+                        ctx.drawImage(SPRITES[fp.sprite], fp.x - fp.size, fp.y - fp.size, fp.size * 2, fp.size * 2);
+                    }
+
+                    ctx.restore();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 7. Flash caldo di transizione
+                if (screenFlash > 0.015) {
+                    const grad = ctx.createRadialGradient(cw / 2, ch / 2, 10, cw / 2, ch / 2, Math.max(cw, ch) * 0.72);
+                    grad.addColorStop(0, `rgba(255,252,238,${screenFlash * 0.85})`);
+                    grad.addColorStop(0.4, `rgba(230,184,92,${screenFlash * 0.3})`);
+                    grad.addColorStop(1, 'rgba(3,6,15,0)');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, cw, ch);
+                }
+
+                rafId = requestAnimationFrame(drawFrame);
+            }
+
+            // =================================================================
+            // 🎬 COREOGRAFIA COMPLETA (Warp -> "25" -> "BUON NATALE" -> morphName -> Finale)
+            // =================================================================
+            function startAmbientShow() {
+                if (fwInterval) clearInterval(fwInterval);
+                if (shootTimer) clearInterval(shootTimer);
+
+                launchFirework(cw * 0.26, ch * 0.24, 0);
+                addSeqTimer(() => launchFirework(cw * 0.74, ch * 0.22, 1), 360);
+                addSeqTimer(() => launchFirework(cw * 0.5, ch * 0.2, 3), 900);
+
+                fwInterval = setInterval(() => {
+                    if (!isPageOpen || mode !== 'finale') return;
+                    if (rockets.length < 3) launchFirework();
+                }, 1450);
+
+                shootTimer = setInterval(() => {
+                    if (!isPageOpen) return;
+                    if (Math.random() < 0.7) spawnShootingStar();
+                }, 3800);
+            }
+
+            function triggerSpectacle() {
+                isHolding = false;
+                holdProgress = 0;
+                stopChargeTone();
+                boxBtn.classList.remove('b25-charging-shake', 'b25-float');
+                chargeSparks = [];
+                morphState = 'hidden';
+
+                clearSeqTimers();
+                if (fwInterval) { clearInterval(fwInterval); fwInterval = null; }
+                if (shootTimer) { clearInterval(shootTimer); shootTimer = null; }
+
+                safeStorageSet(OPENED_KEY, 'true');
+                updateWrappedStats();
+                mode = 'warp';
+                topPill.textContent = '25 DIC • IN CORSO';
+
+                finaleEl.classList.add('hidden');
+                fCard.classList.add('opacity-0', 'translate-y-6', 'scale-95');
+                fActions.classList.add('opacity-0');
+
+                boxBtn.classList.remove('b25-implode');
+                void boxBtn.offsetWidth;
+                boxBtn.classList.add('b25-implode');
+                if (navigator.vibrate) navigator.vibrate([35, 25, 95]);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    boxStage.classList.add('hidden');
+                    screenFlash = 0.88;
+                    warpTarget = 42;
+                    auroraTarget = 0.9;
+                    playWarpWhoosh();
+                    spawnShootingStar();
+                }, 380);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    warpTarget = 0.25;
+                    auroraTarget = 1;
+                    mode = 'morph';
+                    morphToText(['25'], 0.42, 0);
+                    morphHint.classList.remove('hidden');
+                    playChimeChord([261.63, 392.0, 523.25]);
+                }, 1780);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    morphToText(['BUON', 'NATALE'], 0.23, 3.2);
+                    playChimeChord([329.63, 493.88, 659.25]);
+                }, 3250);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    morphToText([BONUS_25_CONFIG.morphName || 'MARI'], 0.3, 3.6);
+                    playChimeChord([392.0, 587.33, 783.99, 987.77]);
+                }, 5050);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    morphHint.classList.add('hidden');
+                    scatterMorphToFireworks();
+                    screenFlash = 0.62;
+                    mode = 'finale';
+                    topPill.textContent = '25 DIC • EXTRA';
+
+                    if (typeof confetti === 'function') {
+                        confetti({
+                            zIndex: 9999,
+                            particleCount: 130,
+                            spread: 115,
+                            origin: { y: 0.46 },
+                            colors: ['#E6B85C', '#FFFDF7', '#74A892', '#EC9A9F', '#9E2A2B']
+                        });
+                    }
+
+                    startAmbientShow();
+                }, 7150);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    finaleEl.classList.remove('hidden');
+                    requestAnimationFrame(() => {
+                        requestAnimationFrame(() => {
+                            fCard.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
+                        });
+                    });
+                }, 7650);
+
+                addSeqTimer(() => {
+                    if (!isPageOpen) return;
+                    fActions.classList.remove('opacity-0');
+                }, 8450);
+            }
+
+            // =================================================================
+            // GESTIONE MODI E APERTURA / CHIUSURA PAGINA
+            // =================================================================
+            function applyStageMode(nextMode) {
+                mode = nextMode;
+                boxBtn.classList.remove('b25-implode', 'b25-charging-shake');
+                morphHint.classList.add('hidden');
+                holdProgress = 0;
+                lastTickPct = 0;
+                chargeRing.style.strokeDashoffset = `${RING_CIRC}`;
+                chargePctEl.textContent = '0%';
+                boxCoreGlow.style.opacity = '0.2';
+
+                if (nextMode === 'locked') {
+                    boxStage.classList.remove('hidden');
+                    finaleEl.classList.add('hidden');
+                    boxBtn.className = 'pointer-events-auto relative w-44 h-44 sm:w-48 sm:h-48 rounded-[2.1rem] b25-monolith-locked b25-float flex flex-col items-center justify-center overflow-hidden select-none transition-all duration-300';
+                    boxLabel.textContent = '🔒 Mezzanotte';
+                    countdownWrap.classList.remove('hidden');
+                    readyWrap.classList.add('hidden');
+                    readyWrap.classList.remove('flex');
+                    eyebrowEl.textContent = 'Livello segreto sbloccato';
+                    stageTitle.textContent = 'Non era finita.';
+                    stageSub.textContent = 'Questa casella non era sulla casa. Si accende a mezzanotte.';
+                    topPill.textContent = '25 DIC • IN ATTESA';
+                    auroraTarget = 0.45;
+                } else if (nextMode === 'ready') {
+                    boxStage.classList.remove('hidden');
+                    finaleEl.classList.add('hidden');
+                    boxBtn.className = 'pointer-events-auto relative w-44 h-44 sm:w-48 sm:h-48 rounded-[2.1rem] b25-monolith-ready b25-float flex flex-col items-center justify-center overflow-hidden select-none transition-all duration-300';
+                    boxLabel.textContent = 'Tieni premuto';
+                    countdownWrap.classList.add('hidden');
+                    readyWrap.classList.remove('hidden');
+                    readyWrap.classList.add('flex');
+                    readyHint.textContent = 'Tieni premuto il 25 per accenderlo';
+                    eyebrowEl.textContent = '25 Dicembre • Buon Natale';
+                    stageTitle.textContent = 'Ultimo giro.';
+                    stageSub.textContent = 'Alza il volume se vuoi, poi tieni premuto il dito sul 25.';
+                    topPill.textContent = '25 DIC • PRONTA';
+                    auroraTarget = 0.65;
+                } else if (nextMode === 'finale') {
+                    boxStage.classList.add('hidden');
+                    finaleEl.classList.remove('hidden');
+                    fCard.classList.remove('opacity-0', 'translate-y-6', 'scale-95');
+                    fActions.classList.remove('opacity-0');
+                    topPill.textContent = '25 DIC • EXTRA';
+                    auroraTarget = 0.95;
+                }
+            }
+
+            function tickCountdown() {
+                if (!isPageOpen || mode !== 'locked') return;
+                if (isTimeReached()) {
+                    applyStageMode('ready');
+                    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+                    return;
+                }
+                const { d, h, m, s } = getDiffParts();
+                cdD.textContent = pad(d);
+                cdH.textContent = pad(h);
+                cdM.textContent = pad(m);
+                cdS.textContent = pad(s);
+            }
+
+            function openBonus25Page() {
+                if (isPageOpen) return;
+                isPageOpen = true;
+                prevOverflow = document.body.style.overflow;
+                document.body.style.overflow = 'hidden';
+
+                clearSeqTimers();
+                rockets = [];
+                fwParticles = [];
+                shootingStars = [];
+                chargeSparks = [];
+                morphState = 'hidden';
+                warpSpeed = 0.25;
+                warpTarget = 0.25;
+                screenFlash = 0;
+                lastTime = 0;
+
+                updateWrappedStats();
+                resizeCanvas();
+                initStars();
+
+                pageEl.classList.remove('hidden');
+                requestAnimationFrame(() => { pageEl.style.opacity = '1'; });
+
+                if (isTimeReached()) {
+                    if (safeStorageGet(OPENED_KEY) === 'true') {
+                        applyStageMode('finale');
+                        startAmbientShow();
+                    } else {
+                        applyStageMode('ready');
+                    }
+                } else {
+                    applyStageMode('locked');
+                    tickCountdown();
+                    countdownTimer = setInterval(tickCountdown, 1000);
+                }
+
+                if (rafId) cancelAnimationFrame(rafId);
+                rafId = requestAnimationFrame(drawFrame);
+                window.addEventListener('keydown', onEscClose);
+            }
+
+            function closeBonus25Page() {
+                if (!isPageOpen) return;
+                isPageOpen = false;
+                isHolding = false;
+                stopChargeTone();
+                clearSeqTimers();
+                if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+                if (fwInterval) { clearInterval(fwInterval); fwInterval = null; }
+                if (shootTimer) { clearInterval(shootTimer); shootTimer = null; }
+                window.removeEventListener('keydown', onEscClose);
+                pageEl.style.opacity = '0';
+                document.body.style.overflow = prevOverflow;
+                setTimeout(() => { if (!isPageOpen) pageEl.classList.add('hidden'); }, 480);
+            }
+
+            function onEscClose(e) {
+                if (e.key === 'Escape') closeBonus25Page();
+            }
+
+            // =================================================================
+            // EVENTI INTERATTIVI
+            // =================================================================
+            function endHold() {
+                if (!isHolding) return;
+                isHolding = false;
+                stopChargeTone();
+                boxBtn.classList.remove('b25-charging-shake');
+                window.removeEventListener('pointerup', endHold);
+                window.removeEventListener('pointercancel', endHold);
+            }
+
+            function resetPointer() {
+                pointer.down = false;
+                pointer.x = -999;
+                pointer.y = -999;
+            }
+
+            boxBtn.addEventListener('pointerdown', (e) => {
+                if (mode === 'locked') {
+                    boxBtn.classList.remove('shake-locked');
+                    void boxBtn.offsetWidth;
+                    boxBtn.classList.add('shake-locked');
+                    const { d, h, m } = getDiffParts();
+                    lockMsg.textContent = d > 0
+                        ? `Troppo presto! Si accende a mezzanotte (${d}g ${pad(h)}h ${pad(m)}m).`
+                        : `Quasi ci siamo! Mancano ancora ${pad(h)}h ${pad(m)}m.`;
+                    lockMsg.className = 'text-[11px] text-[#E6B85C] italic min-h-[16px]';
+                    return;
+                }
+                if (mode === 'ready') {
+                    e.preventDefault();
+                    isHolding = true;
+                    boxBtn.classList.add('b25-charging-shake');
+                    startChargeTone();
+                    window.addEventListener('pointerup', endHold);
+                    window.addEventListener('pointercancel', endHold);
+                }
+            });
+            boxBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            pageEl.addEventListener('pointerdown', (e) => {
+                pointer.down = true;
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                if (mode === 'finale' && !e.target.closest('button, a, #b25-f-card')) {
+                    ensureAudio();
+                    launchFirework(e.clientX, e.clientY);
+                }
+            });
+
+            pageEl.addEventListener('pointermove', (e) => {
+                pointer.x = e.clientX;
+                pointer.y = e.clientY;
+                tiltX = ((e.clientX / Math.max(1, cw)) - 0.5) * 2;
+                tiltY = ((e.clientY / Math.max(1, ch)) - 0.5) * 2;
+
+                if (pointer.down && mode === 'finale' && fwParticles.length < 520 && !e.target.closest('button, a, #b25-f-card')) {
+                    fwParticles.push({
+                        x: e.clientX + (Math.random() - 0.5) * 8,
+                        y: e.clientY + (Math.random() - 0.5) * 8,
+                        vx: (Math.random() - 0.5) * 1.4,
+                        vy: (Math.random() - 0.5) * 1.4 - 0.6,
+                        alpha: 0.9,
+                        decay: 0.032,
+                        size: 5 + Math.random() * 4,
+                        sprite: Math.random() < 0.7 ? 0 : 1,
+                        grav: 0.02,
+                        drag: 0.96
+                    });
+                }
+            });
+
+            window.addEventListener('pointerup', resetPointer);
+            window.addEventListener('pointercancel', resetPointer);
+
+            backBtn.addEventListener('click', closeBonus25Page);
+
+            replayBtn.addEventListener('click', () => {
+                ensureAudio();
+                countdownWrap.classList.add('hidden');
+                readyWrap.classList.add('hidden');
+                readyWrap.classList.remove('flex');
+                eyebrowEl.textContent = '25 Dicembre • Buon Natale';
+                stageTitle.textContent = 'Ultimo giro.';
+                stageSub.textContent = '';
+                boxBtn.className = 'pointer-events-auto relative w-44 h-44 sm:w-48 sm:h-48 rounded-[2.1rem] b25-monolith-ready flex flex-col items-center justify-center overflow-hidden select-none transition-all duration-300';
+                boxLabel.textContent = 'Si parte';
+                boxCoreGlow.style.opacity = '0.9';
+                chargeRing.style.strokeDashoffset = '0';
+                boxStage.classList.remove('hidden');
+                triggerSpectacle();
+            });
+
+            window.addEventListener('resize', () => {
+                if (isPageOpen) {
+                    resizeCanvas();
+                    initStars();
+                }
+            });
+
+            // Banner discreto sotto lo chalet dopo aver completato il 24
+            function renderPortalBanner() {
+                if (!isPortalUnlocked()) return;
+                const mainEl = document.querySelector('main');
+                if (!mainEl) return;
+
+                let wrap = document.getElementById('bonus-25-portal-wrap');
+                if (!wrap) {
+                    wrap = document.createElement('div');
+                    wrap.id = 'bonus-25-portal-wrap';
+                    wrap.className = 'mt-5 px-2 sm:px-4';
+                    wrap.innerHTML = `
+                        <button id="bonus-25-portal-btn" type="button"
+                                class="b25-portal-btn w-full rounded-2xl bg-gradient-to-r from-[#070d1d] via-[#132238] to-[#070d1d] border border-[#E6B85C]/65 px-4 py-3.5 flex items-center justify-between gap-3 text-left transition-transform active:scale-[0.98]">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#F3D078] to-[#C8963E] text-slate-950 font-holiday text-2xl font-bold flex items-center justify-center shrink-0 shadow-md">
+                                    25
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="text-[10px] font-bold uppercase tracking-[0.18em] text-[#E6B85C]">+1 Casella segreta</div>
+                                    <div id="b25-portal-sub" class="text-xs sm:text-sm font-semibold text-[#FFF8EB] truncate"></div>
+                                </div>
+                            </div>
+                            <span id="b25-portal-cta" class="px-3 py-1.5 rounded-full bg-[#E6B85C]/15 border border-[#E6B85C]/45 text-[11px] font-bold text-[#F5E6C8] shrink-0"></span>
+                        </button>
+                    `;
+                    mainEl.appendChild(wrap);
+                    wrap.querySelector('#bonus-25-portal-btn').addEventListener('click', openBonus25Page);
+                }
+
+                const updateBannerText = () => {
+                    const sub = document.getElementById('b25-portal-sub');
+                    const cta = document.getElementById('b25-portal-cta');
+                    if (!sub || !cta) return;
+                    if (isTimeReached()) {
+                        sub.textContent = safeStorageGet(OPENED_KEY) === 'true'
+                            ? 'Riapri lo spettacolo del 25 ✨'
+                            : 'È pronta la sorpresa del 25 ✨';
+                        cta.textContent = 'Entra →';
+                    } else {
+                        const { d, h, m, s } = getDiffParts();
+                        sub.textContent = d > 0
+                            ? `Si sblocca tra ${d}g ${pad(h)}:${pad(m)}:${pad(s)}`
+                            : `Si sblocca tra ${pad(h)}:${pad(m)}:${pad(s)}`;
+                        cta.textContent = '🔒 00:00';
+                    }
+                };
+
+                updateBannerText();
+                if (portalTimer) clearInterval(portalTimer);
+                portalTimer = setInterval(updateBannerText, 1000);
+            }
+
+            // Chiamata automaticamente alla chiusura della proiezione del 24
+            window.unlockBonus25 = function (autoOpenIfFirst) {
+                const wasUnlocked = safeStorageGet(UNLOCK_KEY) === 'true';
+                safeStorageSet(UNLOCK_KEY, 'true');
+                renderPortalBanner();
+
+                if (!wasUnlocked && autoOpenIfFirst) {
+                    if (typeof closeModal === 'function') closeModal();
+                    openBonus25Page();
+                }
+            };
+
+            renderPortalBanner();
+        })();
+    </script>
+    <!-- ===================== FINE LIVELLO SEGRETO 25 DICEMBRE ===================== -->
 </head>
 <body class="relative selection:bg-[#E6B85C] selection:text-slate-900">
 
@@ -795,11 +2449,10 @@
                 message: 'È finalmente il 24 Dicembre! Tocca o strofina la sfera di vetro per far turbinare la neve:',
                 letterLines: [
                     'Ventiquattro finestre aperte, un piccolo pensiero ogni giorno.',
-                    'Ma la magia più bella di questo dicembre resti tu.',
                     'Buona Vigilia di Natale, Mari ❤️'
                 ],
                 finalRevealTitle: '✨ IL REGALO VERO DELLA VIGILIA ✨',
-                finalRevealText: 'Il calendario finisce qui, ma la parte più bella inizia adesso: chiedimi il tuo regalo vero appena ci vediamo! 🎄🎁❤️'
+                finalRevealText: "L'ultima finestra della casa è stata aperta, questo vuol dire che il calendario è finito... o forse no"
             }
         ];
 
@@ -2206,23 +3859,28 @@
                     const finalTextEl = overlay.querySelector('#proj-final-text');
                     const controlsEl = overlay.querySelector('#proj-controls');
 
-                    const closeProjection = () => {
+const closeProjection = (isReplay = false) => {
                         timers.forEach(clearTimeout);
                         timers.length = 0;
                         window.removeEventListener('keydown', onKeyDown);
                         overlay.style.opacity = '0';
                         document.body.style.overflow = prevBodyOverflow;
-                        setTimeout(() => overlay.remove(), 450);
+                        setTimeout(() => {
+                            overlay.remove();
+                            if (!isReplay && typeof window.unlockBonus25 === 'function') {
+                                window.unlockBonus25(true);
+                            }
+                        }, 450);
                     };
 
                     const onKeyDown = (e) => {
-                        if (e.key === 'Escape') closeProjection();
+                        if (e.key === 'Escape') closeProjection(false);
                     };
 
-                    closeTopBtn.addEventListener('click', closeProjection);
-                    doneBtn.addEventListener('click', closeProjection);
+                    closeTopBtn.addEventListener('click', () => closeProjection(false));
+                    doneBtn.addEventListener('click', () => closeProjection(false));
                     replayBtn.addEventListener('click', () => {
-                        closeProjection();
+                        closeProjection(true);
                         setTimeout(openFullscreenProjection, 480);
                     });
                     window.addEventListener('keydown', onKeyDown);
